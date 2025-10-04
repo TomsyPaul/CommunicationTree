@@ -123,7 +123,7 @@ for j in range(int(math.log2(n))):
             other_tree_cost=treelists[other_vertex_index][j-1][other_tree]
             newtree=str(current_tree)+middle_edge+other_tree
             newtree_cost=max(current_tree_cost,other_tree_cost)+edge_cost
-            print(newtree,newtree_cost)
+            #print(newtree,newtree_cost)
             treelists[i][j][newtree]=newtree_cost
 
 j=int(math.log2(n))
@@ -137,7 +137,7 @@ for i in range(n):
   costs[i]=list(treelists[i][j-1].values())
   sorted_cost_indices[i]=np.argsort(costs[i])
   sorted_trees[i]={trees[i][k]:costs[i][k] for k in sorted_cost_indices[i]}
-  print(sorted_trees[i])
+  #print(sorted_trees[i])
 #raise SystemExit
 print("j=",j)
 global_minimum_cost=100000000
@@ -178,7 +178,7 @@ for i in range(n):
             global_minimum_cost=newtree_cost
           costs_set.add(newtree_cost)
           lasttree_cost=other_tree_cost
-          print(newtree,newtree_cost)
+          #print(newtree,newtree_cost)
           treelists[i][j][newtree]=newtree_cost
 with open("output.txt",'a') as f:
   temp=0
