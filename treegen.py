@@ -93,7 +93,8 @@ n=len(set(vertex_list))
 #plt.show()
 
 start_time=datetime.datetime.now()
-
+with open("output.txt",'a') as f:
+  print(start_time,"\n\n",file=f)
 treelists=[[{} for k in range(int(math.log2(n))+1)] for j in range(n)]
 
 for i in range(n):
@@ -141,12 +142,14 @@ for i in range(n):
 #raise SystemExit
 print("j=",j)
 global_minimum_cost=100000000
+costs_set=set({})
 for i in range(n):
-  costs_set=set({})
+  #costs_set=set({})
   for current_tree in sorted_trees[i]:
     current_tree_cost=sorted_trees[i][current_tree]
     if current_tree_cost > global_minimum_cost:
-      continue
+      #continue
+      break
     for e in edges_dict:
       if e[0] == vertex(i) or e[1] == vertex(i):
         other_vertex= e[1] if e[0] == vertex(i) else e[0]
@@ -163,7 +166,8 @@ for i in range(n):
           other_tree_cost=sorted_trees[other_vertex_index][other_tree]
          
           if lasttree_cost < other_tree_cost:
-            continue
+            #continue
+            break
           
           if other_tree_cost > current_tree_cost:
             if other_tree_cost+edge_cost in costs_set:
@@ -178,7 +182,7 @@ for i in range(n):
             global_minimum_cost=newtree_cost
           costs_set.add(newtree_cost)
           lasttree_cost=other_tree_cost
-          #print(newtree,newtree_cost)
+          print(newtree,newtree_cost)
           treelists[i][j][newtree]=newtree_cost
 with open("output.txt",'a') as f:
   temp=0
