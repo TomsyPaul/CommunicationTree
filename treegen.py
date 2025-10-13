@@ -91,7 +91,15 @@ n=len(set(vertex_list))
 #edge_labels = nx.get_edge_attributes(G, "weight")
 #nx.draw_networkx_edge_labels(G,edge_labels)
 #plt.show()
-
+def schedule(childrenlist):
+  cost=0
+  childrenlist.sort()
+  for (start,duration) in childrenlist:
+    if start>cost:
+      cost=start
+    cost+=duration
+  return cost
+  
 start_time=datetime.datetime.now()
 with open("output.txt",'a') as f:
   print(start_time,"\n\n",file=f)
@@ -123,7 +131,9 @@ for j in range(int(math.log2(n))):
             #breakpoint()
             other_tree_cost=treelists[other_vertex_index][j-1][other_tree]
             newtree=str(current_tree)+middle_edge+other_tree
-            newtree_cost=max(current_tree_cost,other_tree_cost)+edge_cost
+            #newtree_cost=max(current_tree_cost,other_tree_cost)+edge_cost
+            childrenlist=[(0,current_tree_cost),(other_tree_cost,edge_cost)]
+            newtree_cost=schedule(childrenlist)
             #print(newtree,newtree_cost)
             treelists[i][j][newtree]=newtree_cost
 
@@ -168,15 +178,10 @@ for i in range(n):
           if lasttree_cost < other_tree_cost:
             #continue
             break
-          
-          if other_tree_cost > current_tree_cost:
-            if other_tree_cost+edge_cost in costs_set:
+          childrenlist=[(0,current_tree_cost),(other_tree_cost,edge_cost)]
+          newtree_cost=schedule(childrenlist)
+          if newtree_cost in costs_set:
               break
-            newtree_cost=other_tree_cost+edge_cost
-          else:
-            if current_tree_cost+edge_cost in costs_set:
-              break
-            newtree_cost=current_tree_cost+edge_cost  
           newtree=str(current_tree)+middle_edge+other_tree
           if newtree_cost < global_minimum_cost:
             global_minimum_cost=newtree_cost
