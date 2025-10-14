@@ -24,14 +24,16 @@ def to_tree(input):
       tree_list+=[(index(edge[0]),index(edge[1]),input[edge])]
    return tree_list 
 
-def schedule(childrenlist):
+def schedule(root,childrenlist):
   cost=0
+  subtree=[]
   childrenlist.sort()
-  for (start,duration) in childrenlist:
+  for (start,duration,child) in childrenlist:
     if start>cost:
       cost=start
     cost+=duration
-  return cost
+  subtree+=[(root,child)]
+  return subtree,cost
 
 def isleaf(index,edge_dict):
   edges=[]
@@ -44,14 +46,16 @@ def isleaf(index,edge_dict):
 
 def findcost(root,edgelist):
   if isleaf(root,edgelist):
-    return 0
+    return [],0
   else:
     childlist=[]
     for e in edgelist:
         if e[1] == vertex(root):
-          childlist+=[(findcost(index(e[0]),edgelist=edgelist),edgelist[e])]
+          subtree,cost=findcost(index(e[0]),edgelist=edgelist)
+          childlist+=[(cost,edgelist[e],e[0])]
   #print(childlist)
-  return schedule(childlist)     
+  subtree,cost=schedule(root,childlist)
+  return subtree,cost     
 
 
 
@@ -105,7 +109,7 @@ def build_spanning_tree(edge_dict, root, seed=None):#Created using ChatGPT on 14
 
     return tree_edges
 
-def find_longest_path(tree_dict, root):
+def find_longest_path(tree_dict, root):#Created using ChatGPT on 14/10/2025
     """
     Given a rooted weighted tree in {'AB': weight, ...} format,
     compute the longest path length (sum of edge weights from root to any leaf).
@@ -206,9 +210,11 @@ for e in out_tree:
 final_tree={}
 for edge,cost in final_list:
   final_tree[edge]=cost
-tree_cost=findcost(index(my_root),final_tree)
+newtree,tree_cost=findcost(index(my_root),final_tree)
 print(f"{tree_cost},{total_cost},{longest_dist}")
-print()
+print("final_tree=",final_tree)
+print("new_tree=",newtree)
+
 edges_final=to_tree(final_tree)
 l=[]
 
