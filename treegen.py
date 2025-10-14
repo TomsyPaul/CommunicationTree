@@ -1,11 +1,8 @@
 import random
 import numpy as np
-#import networkx as nx
-#import matplotlib.pyplot as plt
 import copy
 import math
 import datetime
-#import sys
 from collections import defaultdict, deque
 import argparse
 
@@ -61,16 +58,6 @@ def findcost(root,edgelist):
 
 
 
-
-#print(edges_dict)
-#G = nx.Graph()
-#G.add_weighted_edges_from(edges)
-#edge_labels = nx.get_edge_attributes(G, "weight")
-#nx.draw_networkx_edge_labels(G,edge_labels)
-#plt.show()
-
-
-
 def build_spanning_tree(edge_dict, root, seed=None):#Created using ChatGPT on 14/10/2025
     """
     Build a random spanning tree (no cycles) from a weighted graph, rooted at 'root'.
@@ -118,46 +105,6 @@ def build_spanning_tree(edge_dict, root, seed=None):#Created using ChatGPT on 14
 
     return tree_edges
 
-# start_time=datetime.datetime.now()
-# with open("output.txt",'a') as f:
-#   print(start_time,"\n\n",file=f)
-
-
-# with open("output.txt",'a') as f:
-#   temp=0
-#   global_tree_list=[]
-#   for i in range(n):
-#     trees=list(treelists[i][int(math.log2(n))].keys())
-#     costs=list(treelists[i][int(math.log2(n))].values())
-#     sorted_cost_indices=np.argsort(costs)
-#     sorted_trees={trees[k]:costs[k] for k in sorted_cost_indices}
-#     if len(sorted_trees) > 0:
-#       global_tree_list+=[(trees[sorted_cost_indices[0]],costs[sorted_cost_indices[0]])]
-#     print(sorted_trees,file=f)
-#     temp+=len(sorted_trees)
-#   print("No. of trees:",temp,file=f)
-#   print(datetime.datetime.now()-start_time,"\n\n",file=f)
-# global_tree_list.sort(key=lambda x:x[1])
-# final_tree,final_root,final_cost=global_tree_list[0][0],global_tree_list[0][0][0],global_tree_list[0][1]
-# #print(final_tree,final_root,final_cost)
-# resultant_string=to_tree(final_tree,final_root)
-# print(resultant_string)
-# resultant_edges=resultant_string.split(',')
-# edges_final=[]
-# for i in resultant_edges:
-#   edges_final+=[(index(i[0]),index(i[1]))]
-# l=[]
-
-# f1 = open("layout-up", "w")
-# f2 = open("layout-down", "w")
-
-# for edge in edges_final:
-# #        print(edge[0],",",edge[1],sep="",end=" ")
-#   f1.write(str(edge[0])+","+str(edge[1])+"\n")
-#   l=[edge]+l
-  
-# for edge in l:
-#   f2.write(str(edge[1])+","+str(edge[0])+"\n")
 
 edges_dict={
 'AB':9,
@@ -211,29 +158,16 @@ parser.add_argument("--root")
 args = parser.parse_args()
 seed = int(args.seed)
 my_root = args.root
-
-
-#my_root='A'
 out_tree=build_spanning_tree(edges_dict,my_root,seed=seed)
-#print(out_tree)
 final_list=[]
 for e in out_tree:
   final_list=[(e[1]+e[0],out_tree[e])]+final_list
-#print(final_list)
 final_tree={}
 for edge,cost in final_list:
   final_tree[edge]=cost
-#print(final_tree)   
 tree_cost=findcost(index(my_root),final_tree)
 print(tree_cost)
-
-#print(final_tree,final_root,final_cost)
 edges_final=to_tree(final_tree)
-#print(edges_final)
-#resultant_edges=resultant_string.split(',')
-# edges_final=[]
-# for i in resultant_edges:
-#   edges_final+=[(index(i[0]),index(i[1]))]
 l=[]
 
 f1 = open("layout-up", "w")
