@@ -54,7 +54,7 @@ coding=$1
 epochs=$2
 averager=$3
 K=$4
-runid="`date +'%Y-%m-%d_%H-%M-%S'`-$mode"
+runid="`date +'%Y-%m-%d_%H-%M-%S'`-$mode-seed=$randomseed-root=$randomroot"
 echo "RunId = $runid"
 if [ $coding == 'N' ]
 then
