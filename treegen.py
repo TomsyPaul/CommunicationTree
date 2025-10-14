@@ -105,6 +105,39 @@ def build_spanning_tree(edge_dict, root, seed=None):#Created using ChatGPT on 14
 
     return tree_edges
 
+def find_longest_path(tree_dict, root):
+    """
+    Given a rooted weighted tree in {'AB': weight, ...} format,
+    compute the longest path length (sum of edge weights from root to any leaf).
+    
+    :param tree_dict: dict with parent→child edges, e.g. {"AB": 4, "AC": 2, "CD": 3}
+    :param root: root vertex (e.g. "A")
+    :return: (max_distance, path_list)
+    """
+
+    # Build adjacency list for parent→children
+    children = defaultdict(list)
+    for edge, weight in tree_dict.items():
+        parent, child = edge[0], edge[1]
+        children[parent].append((child, weight))
+
+    max_distance = 0
+    max_path = []
+
+    def dfs(node, current_weight, path):
+        nonlocal max_distance, max_path
+        # If node has no children, it's a leaf
+        if node not in children:
+            if current_weight > max_distance:
+                max_distance = current_weight
+                max_path = path[:]
+            return
+        # Recurse through children
+        for child, weight in children[node]:
+            dfs(child, current_weight + weight, path + [child])
+
+    dfs(root, 0, [root])
+    return max_distance, max_path
 
 edges_dict={
 'AB':9,
@@ -159,14 +192,22 @@ args = parser.parse_args()
 seed = int(args.seed)
 my_root = args.root
 out_tree=build_spanning_tree(edges_dict,my_root,seed=seed)
+
+longest_dist, longest_path = find_longest_path(out_tree, my_root)
+
+#print(f"Longest root-to-leaf path from {my_root}: {' → '.join(longest_path)}")
+#print(f"Total weight: {longest_dist}")
+
 final_list=[]
+total_cost=0
 for e in out_tree:
   final_list=[(e[1]+e[0],out_tree[e])]+final_list
+  total_cost+=out_tree[e]
 final_tree={}
 for edge,cost in final_list:
   final_tree[edge]=cost
 tree_cost=findcost(index(my_root),final_tree)
-print(tree_cost)
+print(tree_cost,total_cost,longest_dist)
 edges_final=to_tree(final_tree)
 l=[]
 
@@ -180,5 +221,6 @@ for edge in edges_final:
   
 for edge in l:
   f2.write(str(edge[1])+","+str(edge[0])+","+str(edge[2])+"\n")
+
 
 #return tree_cost
