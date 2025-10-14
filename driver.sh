@@ -6,8 +6,8 @@ worldsize=$5
 mode=$6
 #set hostips
 head -n $worldsize hostipsall > hostips
-randomroot=$7
-randomseed=$8
+randomseed=$7
+randomroot=$8
 #generate layouts
 cost=`python3 treegen.py --seed=$randomseed --root=$randomroot`
 
@@ -78,12 +78,12 @@ else
 echo $worldsize-$averager-$epochs-$runid>>logslist
 bash runscript.sh $coding $epochs $averager $K $runid
 read
-echo "$worldsize,$2,$3,$K,$runid,cost=$cost" > "results/$worldsize-$averager-$epochs-$runid"
+echo "$worldsize,$2,$3,$K,$runid,costs=$cost" > "results/$worldsize-$averager-$epochs-$runid"
 echo -e "******************\n" >> "results/$worldsize-$averager-$epochs-$runid"
 bash applytoallcontainers.sh "cat /logs/$worldsize-$averager-$epochs-$runid;echo" >> "results/$worldsize-$averager-$epochs-$runid"
 echo -e "Result..\n"
 cat results/$worldsize-$averager-$epochs-$runid
-echo "$worldsize,$2,$3,$K,$runid,cost=$cost" >> "results/summary"
+echo "$worldsize,$2,$3,$K,$runid,costs=$cost" >> "results/summary"
 
 grep TIME results/$worldsize-$averager-$epochs-$runid | cut -d"," -f4 | awk '{ sum += $1; n++ } END { if (n > 0) print "Average computation time taken = " sum / n "\n"; }' >> results/summary
 
@@ -92,6 +92,8 @@ grep OVERALL results/$worldsize-$averager-$epochs-$runid | cut -d"," -f6 | awk '
 grep BYTES results/$worldsize-$averager-$epochs-$runid | cut -d"," -f8 | awk '{ sum += $1; n++ } END { if (n > 0) print "Average bytes sent = " sum / n "\n"; }' >> results/summary
 
 grep MESSAGES results/$worldsize-$averager-$epochs-$runid | cut -d"," -f10 | awk '{ sum += $1; n++ } END { if (n > 0) print "Average Messages sent = " sum / n "\n"; }' >> results/summary
+
+echo -e "Cost,TotalCost,MaxPathCost = $cost\n" >> "results/summary"
 
 echo -e "Average Loss\n" >> "results/summary"
 
