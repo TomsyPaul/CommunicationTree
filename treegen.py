@@ -6,6 +6,8 @@ import copy
 import math
 import datetime
 #import sys
+from collections import defaultdict, deque
+import argparse
 
 def vertex(i):
   return chr(ord('A')+i)
@@ -19,27 +21,144 @@ def ispower(base,result):
     i+=1
   return base**i == result
 
-def to_tree(input,rootnode):
-   
-   if ispower(2,len(input)/2+1) == False:
-     print("Error")
-     return 0
-   lefttree,backbone,righttree=input[:int(len(input)/2)-1],input[int(len(input)/2)-1:int(len(input)/2)+1],input[int(len(input)/2)+1:]
-   if backbone[0] == rootnode:
-       othernode=backbone[1]
-       backbone=backbone[1]+rootnode
-   else:
-       othernode=backbone[0]  
- 
-   if len(input) == 6:
-    if lefttree[0] == rootnode:
-        lefttree=lefttree[1]+rootnode
-    if righttree[0] == othernode:
-        righttree=righttree[1]+othernode
-    return lefttree+","+righttree+","+backbone
-   else:
-    return to_tree(lefttree,rootnode=rootnode)+","+to_tree(righttree,rootnode=othernode)+","+backbone
-   
+def to_tree(input):
+   tree_list=[]
+   for edge in input:
+      tree_list+=[(index(edge[0]),index(edge[1]),input[edge])]
+   return tree_list 
+
+def schedule(childrenlist):
+  cost=0
+  childrenlist.sort()
+  for (start,duration) in childrenlist:
+    if start>cost:
+      cost=start
+    cost+=duration
+  return cost
+
+def isleaf(index,edge_dict):
+  edges=[]
+  for e in edge_dict:
+    if e[0] == vertex(index) or e[1] == vertex(index):
+      edges += [e],
+  if len(edges) == 1:
+    return True
+  return False  
+
+def findcost(root,edgelist):
+  if isleaf(root,edgelist):
+    return 0
+  else:
+    childlist=[]
+    for e in edgelist:
+        if e[1] == vertex(root):
+          childlist+=[(findcost(index(e[0]),edgelist=edgelist),edgelist[e])]
+  #print(childlist)
+  return schedule(childlist)     
+
+
+
+
+
+
+
+#print(edges_dict)
+#G = nx.Graph()
+#G.add_weighted_edges_from(edges)
+#edge_labels = nx.get_edge_attributes(G, "weight")
+#nx.draw_networkx_edge_labels(G,edge_labels)
+#plt.show()
+
+
+
+def build_spanning_tree(edge_dict, root, seed=None):#Created using ChatGPT on 14/10/2025
+    """
+    Build a random spanning tree (no cycles) from a weighted graph, rooted at 'root'.
+    Edges in output are always parent→child (e.g., 'AB' means A is parent of B).
+
+    Input:  {'AB': 4, 'BC': 2, ...}
+    Output: {'AB': 4, 'AC': 2, ...}  # all parent→child edges
+    """
+    if seed is not None:
+        random.seed(seed)  # For reproducibility if desired
+
+    # Build adjacency list (undirected graph)
+    adj = defaultdict(list)
+    for edge, weight in edge_dict.items():
+        if len(edge) != 2:
+            raise ValueError(f"Invalid edge key '{edge}': must be 2 letters like 'AB'")
+        u, v = edge[0], edge[1]
+        adj[u].append((v, edge_dict[edge]))
+        adj[v].append((u, edge_dict[edge]))
+
+    visited = set([root])
+    queue = deque([root])
+    tree_edges = {}
+
+    # BFS-based random spanning tree
+    while queue:
+        node = queue.popleft()
+
+        # Shuffle neighbors for randomness
+        neighbors = adj[node][:]
+        random.shuffle(neighbors)
+
+        for neighbor, weight in neighbors:
+            if neighbor not in visited:
+                visited.add(neighbor)
+                queue.append(neighbor)
+
+                # Edge must be parent → child (from current node)
+                edge_key = node + neighbor
+                tree_edges[edge_key] = weight
+
+                # Stop when spanning tree complete
+                if len(tree_edges) == len(adj) - 1:
+                    return tree_edges
+
+    return tree_edges
+
+# start_time=datetime.datetime.now()
+# with open("output.txt",'a') as f:
+#   print(start_time,"\n\n",file=f)
+
+
+# with open("output.txt",'a') as f:
+#   temp=0
+#   global_tree_list=[]
+#   for i in range(n):
+#     trees=list(treelists[i][int(math.log2(n))].keys())
+#     costs=list(treelists[i][int(math.log2(n))].values())
+#     sorted_cost_indices=np.argsort(costs)
+#     sorted_trees={trees[k]:costs[k] for k in sorted_cost_indices}
+#     if len(sorted_trees) > 0:
+#       global_tree_list+=[(trees[sorted_cost_indices[0]],costs[sorted_cost_indices[0]])]
+#     print(sorted_trees,file=f)
+#     temp+=len(sorted_trees)
+#   print("No. of trees:",temp,file=f)
+#   print(datetime.datetime.now()-start_time,"\n\n",file=f)
+# global_tree_list.sort(key=lambda x:x[1])
+# final_tree,final_root,final_cost=global_tree_list[0][0],global_tree_list[0][0][0],global_tree_list[0][1]
+# #print(final_tree,final_root,final_cost)
+# resultant_string=to_tree(final_tree,final_root)
+# print(resultant_string)
+# resultant_edges=resultant_string.split(',')
+# edges_final=[]
+# for i in resultant_edges:
+#   edges_final+=[(index(i[0]),index(i[1]))]
+# l=[]
+
+# f1 = open("layout-up", "w")
+# f2 = open("layout-down", "w")
+
+# for edge in edges_final:
+# #        print(edge[0],",",edge[1],sep="",end=" ")
+#   f1.write(str(edge[0])+","+str(edge[1])+"\n")
+#   l=[edge]+l
+  
+# for edge in l:
+#   f2.write(str(edge[1])+","+str(edge[0])+"\n")
+
 edges_dict={
 'AB':9,
 'AC':3,
@@ -85,142 +204,47 @@ for f in edges_dict:
   vertex_list += f[0]
   vertex_list += f[1]
 n=len(set(vertex_list))  
-#print(edges_dict)
-#G = nx.Graph()
-#G.add_weighted_edges_from(edges)
-#edge_labels = nx.get_edge_attributes(G, "weight")
-#nx.draw_networkx_edge_labels(G,edge_labels)
-#plt.show()
-def schedule(childrenlist):
-  cost=0
-  childrenlist.sort()
-  for (start,duration) in childrenlist:
-    if start>cost:
-      cost=start
-    cost+=duration
-  return cost
-  
-start_time=datetime.datetime.now()
-with open("output.txt",'a') as f:
-  print(start_time,"\n\n",file=f)
-treelists=[[{} for k in range(int(math.log2(n))+1)] for j in range(n)]
 
-for i in range(n):
-   #treelists[i][0]=[{} for j in range(n)]
-    treelists[i][0]['']=0
-    # print(treelists[i][0])     
-for j in range(int(math.log2(n))):
-  print("j=",j)
-  for i in range(n):
-  #treelists[i][0]=[{} for j in range(n)]
-    for current_tree in treelists[i][j-1]:
-      #print(treelists[i][j-1][current_tree])
-      current_tree_cost=treelists[i][j-1][current_tree]
-      #print(current_tree_cost)
-      for e in edges_dict:
-        if e[0] == vertex(i) or e[1] == vertex(i):
-          other_vertex= e[1] if e[0] == vertex(i) else e[0]
-          edge_cost=edges_dict[e]
-          middle_edge = (vertex(i)+other_vertex)
-          other_vertex_index=index(other_vertex)
-          #print(other_vertex,other_vertex_index,edge_cost,middle_edge)
-          for other_tree in treelists[other_vertex_index][j-1]:
-            #ignore the tree if any vertex is part of current tree
-            if set(current_tree).intersection(set(other_tree)):
-              continue  
-            #breakpoint()
-            other_tree_cost=treelists[other_vertex_index][j-1][other_tree]
-            newtree=str(current_tree)+middle_edge+other_tree
-            #newtree_cost=max(current_tree_cost,other_tree_cost)+edge_cost
-            childrenlist=[(0,current_tree_cost),(other_tree_cost,edge_cost)]
-            newtree_cost=schedule(childrenlist)
-            #print(newtree,newtree_cost)
-            treelists[i][j][newtree]=newtree_cost
+parser = argparse.ArgumentParser()
+parser.add_argument("--seed", type=int)
+parser.add_argument("--root")
+args = parser.parse_args()
+seed = int(args.seed)
+my_root = args.root
 
-j=int(math.log2(n))
-trees=[[] for i in range(n)]
-costs=[[] for i in range(n)]
-sorted_cost_indices=[[] for i in range(n)]
-sorted_trees=[[] for i in range(n)]
-#convert to list and sort the trees 
-for i in range(n):
-  trees[i]=list(treelists[i][j-1].keys())
-  costs[i]=list(treelists[i][j-1].values())
-  sorted_cost_indices[i]=np.argsort(costs[i])
-  sorted_trees[i]={trees[i][k]:costs[i][k] for k in sorted_cost_indices[i]}
-  #print(sorted_trees[i])
-#raise SystemExit
-print("j=",j)
-global_minimum_cost=100000000
-costs_set=set({})
-for i in range(n):
-  #costs_set=set({})
-  for current_tree in sorted_trees[i]:
-    current_tree_cost=sorted_trees[i][current_tree]
-    if current_tree_cost > global_minimum_cost:
-      #continue
-      break
-    for e in edges_dict:
-      if e[0] == vertex(i) or e[1] == vertex(i):
-        other_vertex= e[1] if e[0] == vertex(i) else e[0]
-        edge_cost=edges_dict[e]
-        middle_edge = (vertex(i)+other_vertex)
-        other_vertex_index=index(other_vertex)
-        lasttree_cost=1000000
-        
-        for other_tree in sorted_trees[other_vertex_index]:
-          #ignore the tree if any vertex is part of current tree
-          if set(current_tree).intersection(set(other_tree)):
-            continue  
 
-          other_tree_cost=sorted_trees[other_vertex_index][other_tree]
-         
-          if lasttree_cost < other_tree_cost:
-            #continue
-            break
-          childrenlist=[(0,current_tree_cost),(other_tree_cost,edge_cost)]
-          newtree_cost=schedule(childrenlist)
-          if newtree_cost in costs_set:
-              break
-          newtree=str(current_tree)+middle_edge+other_tree
-          if newtree_cost < global_minimum_cost:
-            global_minimum_cost=newtree_cost
-          costs_set.add(newtree_cost)
-          lasttree_cost=other_tree_cost
-          print(newtree,newtree_cost)
-          treelists[i][j][newtree]=newtree_cost
-with open("output.txt",'a') as f:
-  temp=0
-  global_tree_list=[]
-  for i in range(n):
-    trees=list(treelists[i][int(math.log2(n))].keys())
-    costs=list(treelists[i][int(math.log2(n))].values())
-    sorted_cost_indices=np.argsort(costs)
-    sorted_trees={trees[k]:costs[k] for k in sorted_cost_indices}
-    if len(sorted_trees) > 0:
-      global_tree_list+=[(trees[sorted_cost_indices[0]],costs[sorted_cost_indices[0]])]
-    print(sorted_trees,file=f)
-    temp+=len(sorted_trees)
-  print("No. of trees:",temp,file=f)
-  print(datetime.datetime.now()-start_time,"\n\n",file=f)
-global_tree_list.sort(key=lambda x:x[1])
-final_tree,final_root,final_cost=global_tree_list[0][0],global_tree_list[0][0][0],global_tree_list[0][1]
+#my_root='A'
+out_tree=build_spanning_tree(edges_dict,my_root,seed=seed)
+#print(out_tree)
+final_list=[]
+for e in out_tree:
+  final_list=[(e[1]+e[0],out_tree[e])]+final_list
+#print(final_list)
+final_tree={}
+for edge,cost in final_list:
+  final_tree[edge]=cost
+#print(final_tree)   
+tree_cost=findcost(index(my_root),final_tree)
+print(tree_cost)
+
 #print(final_tree,final_root,final_cost)
-resultant_string=to_tree(final_tree,final_root)
-print(resultant_string)
-resultant_edges=resultant_string.split(',')
-edges_final=[]
-for i in resultant_edges:
-  edges_final+=[(index(i[0]),index(i[1]))]
+edges_final=to_tree(final_tree)
+#print(edges_final)
+#resultant_edges=resultant_string.split(',')
+# edges_final=[]
+# for i in resultant_edges:
+#   edges_final+=[(index(i[0]),index(i[1]))]
 l=[]
 
 f1 = open("layout-up", "w")
 f2 = open("layout-down", "w")
 
 for edge in edges_final:
-#        print(edge[0],",",edge[1],sep="",end=" ")
-  f1.write(str(edge[0])+","+str(edge[1])+"\n")
+# #        print(edge[0],",",edge[1],sep="",end=" ")
+  f1.write(str(edge[0])+","+str(edge[1])+","+str(edge[2])+"\n")
   l=[edge]+l
   
 for edge in l:
-  f2.write(str(edge[1])+","+str(edge[0])+"\n")
+  f2.write(str(edge[1])+","+str(edge[0])+","+str(edge[2])+"\n")
+
+#return tree_cost

@@ -6,9 +6,10 @@ worldsize=$5
 mode=$6
 #set hostips
 head -n $worldsize hostipsall > hostips
-
+randomroot=$7
+randomseed=$8
 #generate layouts
-python3 treegen.py
+cost=`python3 treegen.py --seed=$randomseed --root=$randomroot`
 
 ##generate secrets (n-1)
 #>secrets
@@ -77,12 +78,12 @@ else
 echo $worldsize-$averager-$epochs-$runid>>logslist
 bash runscript.sh $coding $epochs $averager $K $runid
 read
-echo "$worldsize,$2,$3,$K,$runid" > "results/$worldsize-$averager-$epochs-$runid"
+echo "$worldsize,$2,$3,$K,$runid,cost=$cost" > "results/$worldsize-$averager-$epochs-$runid"
 echo -e "******************\n" >> "results/$worldsize-$averager-$epochs-$runid"
 bash applytoallcontainers.sh "cat /logs/$worldsize-$averager-$epochs-$runid;echo" >> "results/$worldsize-$averager-$epochs-$runid"
 echo -e "Result..\n"
 cat results/$worldsize-$averager-$epochs-$runid
-echo "$worldsize,$2,$3,$K,$runid" >> "results/summary"
+echo "$worldsize,$2,$3,$K,$runid,cost=$cost" >> "results/summary"
 
 grep TIME results/$worldsize-$averager-$epochs-$runid | cut -d"," -f4 | awk '{ sum += $1; n++ } END { if (n > 0) print "Average computation time taken = " sum / n "\n"; }' >> results/summary
 

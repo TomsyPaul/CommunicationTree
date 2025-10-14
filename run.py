@@ -221,6 +221,7 @@ def my_average_gradients(model):
                          if int(currentrow[0]) == rank:
                            dist.send(tensor=param.grad.data,dst=int(currentrow[1]))
                            bytes_sent += param.grad.data.nelement() * param.grad.data.element_size()
+                           bytes_sent *= currentrow[2]
                            messages_sent += 1
                            
                          elif int(currentrow[1]) == rank:
@@ -233,6 +234,7 @@ def my_average_gradients(model):
                         if int(currentrow[0]) == rank:
                            dist.send(tensor=param.grad.data,dst=int(currentrow[1]))
                            bytes_sent += param.grad.data.nelement() * param.grad.data.element_size()
+                           bytes_sent *= currentrow[2]
                            messages_sent += 1
                         elif int(currentrow[1]) == rank:
                            dist.recv(tensor=model.mybuf,src=int(currentrow[0]))
@@ -241,84 +243,7 @@ def my_average_gradients(model):
             starttime=time.time()
             param.grad.data /= size
     return bytes_sent,messages_sent
-def Add_SS(v, n, seed):
-    vlist = []
-    rnd=Random()
-    rnd.seed(seed)
-    r=[]
-    for i in range(n):
-        r += [rnd.random()]
-    vstar = v/n
-    for i in range(n-1):
-        vlist += [vstar + r[i] - r[i+1]]
-    vlist += [vstar + r[n-1] - r[0]]
-    return vlist    
 
-def their_average_gradients(model):
-    """ Gradient averaging using modified LiPFed """
-    global totaltime, starttime, endtime
-    size = dist.get_world_size()
-    rank = dist.get_rank()
-    with open('layout', newline='') as csvfile1:
-        btreedata1 = list(csv.reader(csvfile1))
-    seedvalue=100
-    bytes_sent=0
-    messages_sent=0
-    for param in model.parameters():
-            first_receiving = True
-            model.mybuf=copy.deepcopy(param.grad.data)
-            model.splitbuf=copy.deepcopy(param.grad.data)
-
-            #Split and Send
-
-            edge_source=[currentrow[0] for  currentrow in btreedata1]
-
-            #splits give the number of edges of a node - the number of splits of parameters, split[i]=edges connected to i
-            splits=[edge_source.count(str(i)) for i in range(size)]
-            
-            #Send splits.. also receive :-)  Here was a bug when there were two for loops in place of the while..
-            rowindex=0
-            while rowindex < len(btreedata1):
-                         if int(btreedata1[rowindex][0]) == rank:
-                           number_of_splits=splits[rank]
-                           splitparam=Add_SS(param.grad.data, number_of_splits, seedvalue)
-                           endtime=time.time()
-                           totaltime+=(endtime-starttime)
-                           for j in range(number_of_splits):
-                               targetnode=int(btreedata1[rowindex][1])
-                               dist.send(tensor=splitparam[j],dst=targetnode)
-                               bytes_sent += splitparam[j].nelement() * splitparam[j].element_size()
-                               messages_sent += 1
-                               rowindex += 1
-                           starttime = time.time()    
-                         elif int(btreedata1[rowindex][1]) == rank:
-                           endtime=time.time()
-                           totaltime+=(endtime-starttime)
-                           dist.recv(tensor=model.splitbuf,src=int(btreedata1[rowindex][0]))
-                           if first_receiving == True:
-                                model.mybuf=copy.deepcopy(model.splitbuf)
-                                first_receiving = False
-                           else:     
-                                model.mybuf+=model.splitbuf
-                           rowindex += 1
-                           starttime = time.time()
-                         else:
-                           endtime=time.time()
-                           totaltime+=(endtime-starttime)
-                           rowindex += 1
-                           starttime = time.time()
-#            dist.barrier()
-            
-            dist.all_reduce(model.mybuf, op=dist.reduce_op.SUM)
-#           all reduce makes each node send model parameters at least log2(n) times
-#            bytes_sent += math.log2(size) * model.mybuf.nelement() * splitparam[j].element_size()
-#            messages_sent += math.log2(size)
-            bytes_sent += size * model.mybuf.nelement() * model.mybuf.element_size()
-            messages_sent += size
-
-            param.grad.data = model.mybuf
-            param.grad.data /= size
-    return bytes_sent,messages_sent
 #def run(rank, size):
 #   """ Distributed function to be implemented later. """
 #   print("Rank = ", rank)
@@ -374,10 +299,6 @@ def run(rank, size, epochs, K, averager, runid):
                   total_messgaes += messages_sent
                elif averager == "DFLMSS":
                   bytes_sent,messages_sent=my_average_gradients(model)                  
-                  total_bytes += bytes_sent
-                  total_messgaes += messages_sent
-               elif averager == "DFLTSS":
-                  bytes_sent,messages_sent=their_average_gradients(model)
                   total_bytes += bytes_sent
                   total_messgaes += messages_sent
             optimizer.step()
