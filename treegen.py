@@ -53,7 +53,16 @@ def findcost(root,edgelist):
   #print(childlist)
   return schedule(childlist)     
 
-
+def rearrange(root,tree):
+  if isleaf(root,tree):
+    return []
+  else:
+    childlist=[]
+    for e in tree:
+        if e[1] == vertex(root):
+          childlist+=[(rearrange(index(e[0]),tree=tree),tree[e])]
+  #print(childlist)
+  return schedule(childlist)     
 
 
 
