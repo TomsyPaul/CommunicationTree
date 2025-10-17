@@ -197,7 +197,7 @@ def my_average_gradients(model):
         btreedata2 = list(csv.reader(csvfile2))
     bytes_sent=0
     messages_sent=0
-    
+    total_time_to_receive=0
     global nextadjustment
         
     for param in model.parameters():
@@ -225,7 +225,12 @@ def my_average_gradients(model):
                            messages_sent += 1
                            
                          elif int(currentrow[1]) == rank:
+                           receving_start=time.time()
                            dist.recv(tensor=model.mybuf,src=int(currentrow[0]))
+                           receving_end=time.time()
+                           time_to_receive=receving_end-receving_start
+                           total_time_to_receive+=time_to_receive
+
                            param.grad.data+=model.mybuf
 
 #Tree Downward
@@ -241,7 +246,7 @@ def my_average_gradients(model):
 #           dist.all_reduce(param.grad.data, op=dist.reduce_op.SUM, group=0)
             starttime=time.time()
             param.grad.data /= size
-    return bytes_sent,messages_sent
+    return bytes_sent,messages_sent,total_time_to_receive
 
 #def run(rank, size):
 #   """ Distributed function to be implemented later. """
@@ -278,7 +283,7 @@ def run(rank, size, epochs, K, averager, runid):
     runstarttime=time.time()
     total_bytes=0
     total_messgaes=0
-    
+    total_time_to_receive=0
     for epoch in range(epochs):
         epoch_loss = 0.0
         skip=0
@@ -297,9 +302,10 @@ def run(rank, size, epochs, K, averager, runid):
                   total_bytes += bytes_sent
                   total_messgaes += messages_sent
                elif averager == "DFLMSS":
-                  bytes_sent,messages_sent=my_average_gradients(model)                  
+                  bytes_sent,messages_sent,time_to_receive=my_average_gradients(model)                  
                   total_bytes += bytes_sent
                   total_messgaes += messages_sent
+                  total_time_to_receive += time_to_receive
             optimizer.step()
         print('Rank ',
             dist.get_rank(), ', epoch ', epoch, ': ',
@@ -310,7 +316,7 @@ def run(rank, size, epochs, K, averager, runid):
     print(totaltime)
     runendtime=time.time()
     totalruntime=runendtime-runstarttime
-    logging.info(f"Rank,{rank},TIME,{totaltime:.4f},OVERALL,{totalruntime:.4f},BYTES,{total_bytes},MESSAGES,{total_messgaes}")    
+    logging.info(f"Rank,{rank},TIME,{totaltime:.4f},OVERALL,{totalruntime:.4f},BYTES,{total_bytes},MESSAGES,{total_messgaes},TTR,{total_time_to_receive}")    
 
 
 

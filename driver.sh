@@ -92,6 +92,8 @@ grep BYTES results/$worldsize-$averager-$epochs-$runid | cut -d"," -f8 | awk '{ 
 
 grep MESSAGES results/$worldsize-$averager-$epochs-$runid | cut -d"," -f10 | awk '{ sum += $1; n++ } END { if (n > 0) print "Average Messages sent = " sum / n "\n"; }' >> results/summary
 
+grep TTR results/$worldsize-$averager-$epochs-$runid | cut -d"," -f12 | awk '{ sum += $1; n++ } END { if (n > 0) print "Average Time to Receive = " sum / n "\n"; }' >> results/summary
+
 echo -e "Cost,TotalCost,MaxPathCost = $cost\n" >> "results/summary"
 
 echo -e "Average Loss\n" >> "results/summary"
