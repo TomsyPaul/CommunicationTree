@@ -46,7 +46,7 @@ done
 echo layout-up >> files-to-upload
 echo layout-down >> files-to-upload
 echo run.py >> files-to-upload
-echo partition_sizes >> files-to-upload
+#echo partition_sizes >> files-to-upload
 
 #rest of the process
 mkdir -p results
