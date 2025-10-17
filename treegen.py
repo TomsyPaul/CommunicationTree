@@ -26,8 +26,7 @@ def to_tree(input):
 
 def to_tree_list(input,edge_dict):
    tree_list=[]
-   for f,t in input:
-      
+   for f,t in input:      
       tree_list+=[(f,t,edge_dict[vertex(f)+vertex(t) if f<t else vertex(t)+vertex(f)])]
    return tree_list 
 
@@ -74,8 +73,8 @@ def rearrange(root,tree,vertex_costs):
   cost=0
   childlist.sort()
   for (start,duration,child) in childlist:
-    treelists+=[(root,child)]
     treelists+=rearrange(child,tree,vertex_costs)
+    treelists+=[(child,root)]
     # if start>cost:
     #   cost=start
     # cost+=duration
@@ -248,9 +247,15 @@ print(vertex_costs)
 rearranged_tree=rearrange(index(my_root),final_tree,vertex_costs)   
 print("rearranged_tree=",rearranged_tree)
 
-#edges_final=to_tree_list(rearranged_tree,edges_dict)
-edges_final=to_tree(final_tree,edges_dict)
-print(edges_final)
+edges_final=to_tree_list(rearranged_tree,edges_dict)
+#edges_final=to_tree(final_tree)
+#print("edges_temp",edges_temp)
+
+#edges_final=[]
+#for e in edges_temp:
+#  edges_final=edges_final+[(e[1],e[0],e[2])]
+print("final_list",edges_final)
+
 l=[]
 
 f1 = open("layout-up", "w")
