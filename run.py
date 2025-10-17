@@ -220,8 +220,8 @@ def my_average_gradients(model):
             for currentrow in btreedata1:
                          if int(currentrow[0]) == rank:
                            dist.send(tensor=param.grad.data,dst=int(currentrow[1]))
-                           bytes_sent += param.grad.data.nelement() * param.grad.data.element_size()
-                           bytes_sent *= int(currentrow[2])
+                           bytes_sent += param.grad.data.nelement() * param.grad.data.element_size() * int(currentrow[2])
+                           #bytes_sent *= int(currentrow[2])
                            messages_sent += 1
                            
                          elif int(currentrow[1]) == rank:
@@ -233,8 +233,8 @@ def my_average_gradients(model):
             for currentrow in btreedata2:
                         if int(currentrow[0]) == rank:
                            dist.send(tensor=param.grad.data,dst=int(currentrow[1]))
-                           bytes_sent += param.grad.data.nelement() * param.grad.data.element_size()
-                           bytes_sent *= int(currentrow[2])
+                           bytes_sent += param.grad.data.nelement() * param.grad.data.element_size() * int(currentrow[2])
+                           #bytes_sent *= int(currentrow[2])
                            messages_sent += 1
                         elif int(currentrow[1]) == rank:
                            dist.recv(tensor=model.mybuf,src=int(currentrow[0]))

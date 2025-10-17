@@ -236,16 +236,16 @@ for edge,cost in final_list:
   final_tree[edge]=cost
 tree_cost=findcost(index(my_root),final_tree)
 print(f"{tree_cost},{total_cost},{longest_dist}")
-print("final_tree=",final_tree)
+#print("final_tree=",final_tree)
 
 vertex_costs={}
 for v in set(vertex_list):
    vertex_costs[v]=findcost(index(v),final_tree)
 #vertex_costs=list(vertex_costs)
 #vertex_costs.sort()
-print(vertex_costs)
+#print(vertex_costs)
 rearranged_tree=rearrange(index(my_root),final_tree,vertex_costs)   
-print("rearranged_tree=",rearranged_tree)
+#print("rearranged_tree=",rearranged_tree)
 
 edges_final=to_tree_list(rearranged_tree,edges_dict)
 #edges_final=to_tree(final_tree)
@@ -254,7 +254,7 @@ edges_final=to_tree_list(rearranged_tree,edges_dict)
 #edges_final=[]
 #for e in edges_temp:
 #  edges_final=edges_final+[(e[1],e[0],e[2])]
-print("final_list",edges_final)
+#print("final_list",edges_final)
 
 l=[]
 
