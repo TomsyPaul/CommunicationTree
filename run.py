@@ -228,7 +228,7 @@ def my_average_gradients(model):
                            receving_start=time.time()
                            dist.recv(tensor=model.mybuf,src=int(currentrow[0]))
                            receving_end=time.time()
-                           time_to_receive=receving_end-receving_start
+                           time_to_receive=(receving_end-receving_start)*int(currentrow[2])
                            total_time_to_receive+=time_to_receive
 
                            param.grad.data+=model.mybuf
