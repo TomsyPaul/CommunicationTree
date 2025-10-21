@@ -14,6 +14,7 @@ import csv
 import copy
 import logging
 import time
+from time import sleep
 from hashlib import sha256
 
 totaltime=0
@@ -225,10 +226,11 @@ def my_average_gradients(model):
                            messages_sent += 1
                            
                          elif int(currentrow[1]) == rank:
+                           sleep(float(currentrow[2])*0.000001)
                            receving_start=time.time()
                            dist.recv(tensor=model.mybuf,src=int(currentrow[0]))
                            receving_end=time.time()
-                           time_to_receive=(receving_end-receving_start)*int(currentrow[2])
+                           time_to_receive=(receving_end-receving_start)
                            total_time_to_receive+=time_to_receive
 
                            param.grad.data+=model.mybuf
