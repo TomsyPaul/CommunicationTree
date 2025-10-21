@@ -236,7 +236,7 @@ for e in out_tree:
 final_tree={}
 for edge,cost in final_list:
   final_tree[edge]=cost
-newtree,tree_cost=findcost(index(my_root),final_tree)
+tree_cost=findcost(index(my_root),final_tree)
 print(f"{tree_cost},{total_cost},{longest_dist}")
 #print("final_tree=",final_tree)
 
