@@ -46,7 +46,7 @@ done
 echo layout-up >> files-to-upload
 echo layout-down >> files-to-upload
 echo run.py >> files-to-upload
-echo partition_sizes >> files-to-upload
+#echo partition_sizes >> files-to-upload
 
 #rest of the process
 mkdir -p results
@@ -91,6 +91,8 @@ grep OVERALL results/$worldsize-$averager-$epochs-$runid | cut -d"," -f6 | awk '
 grep BYTES results/$worldsize-$averager-$epochs-$runid | cut -d"," -f8 | awk '{ sum += $1; n++ } END { if (n > 0) print "Average bytes sent = " sum / n "\n"; }' >> results/summary
 
 grep MESSAGES results/$worldsize-$averager-$epochs-$runid | cut -d"," -f10 | awk '{ sum += $1; n++ } END { if (n > 0) print "Average Messages sent = " sum / n "\n"; }' >> results/summary
+
+grep TTR results/$worldsize-$averager-$epochs-$runid | cut -d"," -f12 | awk '{ sum += $1; n++ } END { if (n > 0) print "Average Time to Receive = " sum / n "\n"; }' >> results/summary
 
 echo -e "Cost,TotalCost,MaxPathCost = $cost\n" >> "results/summary"
 

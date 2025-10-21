@@ -24,7 +24,13 @@ def to_tree(input):
       tree_list+=[(index(edge[0]),index(edge[1]),input[edge])]
    return tree_list 
 
-def schedule(root,childrenlist):
+def to_tree_list(input,edge_dict):
+   tree_list=[]
+   for f,t in input:      
+      tree_list+=[(f,t,edge_dict[vertex(f)+vertex(t) if f<t else vertex(t)+vertex(f)])]
+   return tree_list 
+
+def schedule(childrenlist):
   cost=0
   subtree=[]
   childrenlist.sort()
@@ -51,13 +57,33 @@ def findcost(root,edgelist):
     childlist=[]
     for e in edgelist:
         if e[1] == vertex(root):
-          subtree,cost=findcost(index(e[0]),edgelist=edgelist)
-          childlist+=[(cost,edgelist[e],e[0])]
+          childlist+=[(findcost(index(e[0]),edgelist=edgelist),edgelist[e])]
   #print(childlist)
-  subtree,cost=schedule(root,childlist)
-  return subtree,cost     
+  return schedule(childlist)     
+
+def rearrange(root,tree,vertex_costs):
+  if isleaf(root,tree):
+    return []
+  else:
+    childlist=[]
+    treelists=[]
+    for e in tree:
+        if e[1] == vertex(root):
+          #childlist+=[(rearrange(index(e[0]),tree=tree),vertex_costs)]
+          childlist+=[(vertex_costs[e[0]],tree[e],index(e[0]))]
+  #print(childlist)
+  cost=0
+  childlist.sort()
+  for (start,duration,child) in childlist:
+    treelists+=rearrange(child,tree,vertex_costs)
+    treelists+=[(child,root)]
+    # if start>cost:
+    #   cost=start
+    # cost+=duration
+  return treelists
 
 
+  #return schedule(childlist)     
 
 
 
@@ -212,10 +238,26 @@ for edge,cost in final_list:
   final_tree[edge]=cost
 newtree,tree_cost=findcost(index(my_root),final_tree)
 print(f"{tree_cost},{total_cost},{longest_dist}")
-print("final_tree=",final_tree)
-print("new_tree=",newtree)
+#print("final_tree=",final_tree)
 
-edges_final=to_tree(final_tree)
+vertex_costs={}
+for v in set(vertex_list):
+   vertex_costs[v]=findcost(index(v),final_tree)
+#vertex_costs=list(vertex_costs)
+#vertex_costs.sort()
+#print(vertex_costs)
+rearranged_tree=rearrange(index(my_root),final_tree,vertex_costs)   
+#print("rearranged_tree=",rearranged_tree)
+
+edges_final=to_tree_list(rearranged_tree,edges_dict)
+#edges_final=to_tree(final_tree)
+#print("edges_temp",edges_temp)
+
+#edges_final=[]
+#for e in edges_temp:
+#  edges_final=edges_final+[(e[1],e[0],e[2])]
+#print("final_list",edges_final)
+
 l=[]
 
 f1 = open("layout-up", "w")
