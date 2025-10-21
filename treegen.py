@@ -32,14 +32,12 @@ def to_tree_list(input,edge_dict):
 
 def schedule(childrenlist):
   cost=0
-  subtree=[]
   childrenlist.sort()
-  for (start,duration,child) in childrenlist:
+  for (start,duration) in childrenlist:
     if start>cost:
       cost=start
     cost+=duration
-  subtree+=[(root,child)]
-  return subtree,cost
+  return cost
 
 def isleaf(index,edge_dict):
   edges=[]
@@ -52,7 +50,7 @@ def isleaf(index,edge_dict):
 
 def findcost(root,edgelist):
   if isleaf(root,edgelist):
-    return [],0
+    return 0
   else:
     childlist=[]
     for e in edgelist:
