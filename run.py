@@ -189,6 +189,7 @@ def set_leaf_pair_adder(rank, size, model):
 def my_average_gradients(model):
     """ Gradient averaging using Binomial Tree with SS """
 #    print("Using DFL")
+    transmission_rate=1000000
     global totaltime, starttime, endtime
     size = dist.get_world_size()
     rank = dist.get_rank()
@@ -226,12 +227,16 @@ def my_average_gradients(model):
                            messages_sent += 1
                            
                          elif int(currentrow[1]) == rank:
-                           sleep(float(currentrow[2])*0.000001)
-                           receving_start=time.time()
+                           
+                           bytes = param.grad.data.nelement() * param.grad.data.element_size()
+                           #receving_start=time.time()
+                           #sleep(float(currentrow[2])*0.001)
                            dist.recv(tensor=model.mybuf,src=int(currentrow[0]))
-                           receving_end=time.time()
-                           time_to_receive=(receving_end-receving_start)
-                           total_time_to_receive+=time_to_receive
+                           #receving_end=time.time()
+                           #time_to_receive=(receving_end-receving_start)
+                           time_to_receive=bytes/transmission_rate
+                           weighted_time=time_to_receive*float(currentrow[2])
+                           total_time_to_receive+=weighted_time
 
                            param.grad.data+=model.mybuf
 
