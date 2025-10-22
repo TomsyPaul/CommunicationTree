@@ -314,6 +314,7 @@ def run(rank, size, epochs, K, averager, runid):
                   total_messgaes += messages_sent
                   total_time_to_receive += time_to_receive
             optimizer.step()
+            break
         print('Rank ',
             dist.get_rank(), ', epoch ', epoch, ': ',
             epoch_loss / num_batches)
