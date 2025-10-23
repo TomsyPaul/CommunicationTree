@@ -189,7 +189,8 @@ def set_leaf_pair_adder(rank, size, model):
 def my_average_gradients(model):
     """ Gradient averaging using Binomial Tree with SS """
 #    print("Using DFL")
-    transmission_rate=1000000
+    #transmission_rate=1000000
+    transmission_rate=112837381
     global totaltime, starttime, endtime
     size = dist.get_world_size()
     rank = dist.get_rank()
@@ -201,44 +202,42 @@ def my_average_gradients(model):
     messages_sent=0
     total_time_to_receive=0
     global nextadjustment
-        
+    for_param_iteration=0
+    weighted_time_of_children={}
     for param in model.parameters():
+            for_param_iteration += 1
 #        if type(param) is torch.Tensor:
             model.mybuf=copy.deepcopy(param.grad.data)
 #            model.testbuf=torch.tensor(np.zeros(1))
 #            additive = model.secret
-            additive = 0.0
-            if model.aux["isleaf"] == True:
-                if model.aux["adder"] == True:
-                    additive += float(next(nextadjustment))
-                else:
-                    additive -= float(next(nextadjustment))
-            param.grad.data += additive
             endtime=time.time()
             totaltime+=(endtime-starttime)
-            weighted_time_of_children={}
+            
 #Tree Upward
 #           for i in range(int(math.log2(size))):
 #           for i in range(len(btreedata)):
             for currentrow in btreedata1:
+                         
                          if int(currentrow[0]) == rank:
                            dist.send(tensor=param.grad.data,dst=int(currentrow[1]))
                            bytes_sent += param.grad.data.nelement() * param.grad.data.element_size()
                            #bytes_sent += int(currentrow[2])
-                           sleep(float(currentrow[2])*0.001)
+                           #sleep(float(currentrow[2])*0.001)
                            messages_sent += 1
                            
                          elif int(currentrow[1]) == rank:
                            
                            bytes = param.grad.data.nelement() * param.grad.data.element_size()
                            #receving_start=time.time()
-                           sleep(float(currentrow[2])*0.001)
+                           
                            dist.recv(tensor=model.mybuf,src=int(currentrow[0]))
+                           #sleep(float(currentrow[2])*0.001)
                            #receving_end=time.time()
                            #time_to_receive=(receving_end-receving_start)
+                           
                            time_to_receive=bytes/transmission_rate
                            weighted_time=time_to_receive*float(currentrow[2])
-                           weighted_time_of_children[int(currentrow[0])]=weighted_time
+                           weighted_time_of_children[str(for_param_iteration)+currentrow[0]]=weighted_time
                            total_time_to_receive+=weighted_time
 
                            param.grad.data+=model.mybuf
@@ -279,21 +278,13 @@ def run(rank, size, epochs, K, averager, runid):
     
     global nextadjustment
     
-    if averager == "DFLMSS":
-        set_leaf_pair_adder(rank, size, model)
-#        with open('secrets', newline='') as csvfile3:
-#            thesecrets = list(csv.reader(csvfile3))
-#            model.secret=float(thesecrets[rank][0])
-        if model.aux["isleaf"] == True:
-            with open('keys', newline='') as csvfile4:
-                allkeys = list(csv.reader(csvfile4))
-                model.aux["key"]=allkeys[rank//4][0]
-            nextadjustment = getnextadjustment(model.aux["key"])
             
-    runstarttime=time.time()
+    
     total_bytes=0
     total_messgaes=0
     total_time_to_receive=0
+    totalruntime=0
+    runstarttime=time.time()
     for epoch in range(epochs):
         epoch_loss = 0.0
         skip=0
@@ -319,15 +310,21 @@ def run(rank, size, epochs, K, averager, runid):
                break   
             optimizer.step()
             
-        print('Rank ',
-            dist.get_rank(), ', epoch ', epoch, ': ',
-            epoch_loss / num_batches)
+        # print('Rank ',
+        #     dist.get_rank(), ', epoch ', epoch, ': ',
+        #     epoch_loss / num_batches)
+        runendtime=time.time()
+        totalruntime+=runendtime-runstarttime
+        endtime = time.time()
+        totaltime += (endtime - starttime)
         logging.info(f"Rank,{rank},epoch,{epoch},{epoch_loss/num_batches:.4f}")
+        starttime=time.time()
+        runstarttime=time.time()
     endtime = time.time()
     totaltime += (endtime - starttime)
-    print(totaltime)
+    #print(totaltime)
     runendtime=time.time()
-    totalruntime=runendtime-runstarttime
+    totalruntime+=runendtime-runstarttime
     logging.info(f"Rank,{rank},TIME,{totaltime:.4f},OVERALL,{totalruntime:.4f},BYTES,{total_bytes},MESSAGES,{total_messgaes},TTR,{total_time_to_receive},Children_costs,{children_times}")    
 
 
