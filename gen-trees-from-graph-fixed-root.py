@@ -91,12 +91,25 @@ def rooted_trees_fixed_root(edge_dict, root):
         raise ValueError("Root node not in graph")
 
     spanning_trees = all_spanning_trees(nodes, edges)
-
+    
     rooted_trees = []
     for tree in spanning_trees:
         rooted_trees.append(root_tree(tree, root))
+    final_trees = []    
+    #breakpoint()
+    for tree in rooted_trees:
+      current_tree={}
+      for i in tree:
+         for j in tree[i]:
+             if str(i)+str(j) not in list(graph.keys()):
+                  current_tree[str(j)+str(i)]=graph[str(j)+str(i)]
+             else:
+                  current_tree[str(j)+str(i)]=graph[str(i)+str(j)]     		
+#			print(str(i)+str(j)+":"+str(graph[str(i)+str(j)]))
 
-    return rooted_trees
+      final_trees.append(current_tree)
+
+    return final_trees
 
 
 # ---------------------------

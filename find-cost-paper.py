@@ -1,3 +1,7 @@
+from itertools import combinations
+from collections import defaultdict, deque
+
+
 import random
 import numpy as np
 #import networkx as nx
@@ -70,9 +74,10 @@ def schedule(childrenlist):
 def isleaf(index,edge_dict):
   edges=[]
   for e in edge_dict:
-    if e[0] == vertex(index) or e[1] == vertex(index):
+#     if e[0] == vertex(index) or e[1] == vertex(index):
+    if e[1] == vertex(index):
       edges += [e],
-  if len(edges) == 1:
+  if len(edges) == 0:
     return True
   return False  
 
@@ -149,9 +154,302 @@ tree_dict3={
    'GD':2,
    'HG':5,
    }
+tree_dict4={'DA': 6, 'GD': 2, 'CG': 7, 'FG': 8, 'HG': 5, 'EH': 6, 'BE': 4}
+
 #print(isleaf(3,tree_dict))
 
-print(findcost(index('A'),edgelist=tree_dict3))
+# ---------------------------
+# Parse graph
+# ---------------------------
+def parse_graph(edge_dict):
+    nodes = set()
+    edges = []
+
+    for k in edge_dict:
+        u, v = k[0], k[1]
+        nodes.update([u, v])
+        edges.append((u, v))
+
+    return nodes, edges
+
+
+# ---------------------------
+# Union-Find
+# ---------------------------
+class UnionFind:
+    def __init__(self, nodes):
+        self.parent = {n: n for n in nodes}
+
+    def find(self, x):
+        if self.parent[x] != x:
+            self.parent[x] = self.find(self.parent[x])
+        return self.parent[x]
+
+    def union(self, a, b):
+        ra, rb = self.find(a), self.find(b)
+        if ra == rb:
+            return False
+        self.parent[rb] = ra
+        return True
+
+
+# ---------------------------
+# All spanning trees
+# ---------------------------
+def all_spanning_trees(nodes, edges):
+    n = len(nodes)
+    trees = []
+
+    for combo in combinations(edges, n - 1):
+        uf = UnionFind(nodes)
+        valid = True
+
+        for u, v in combo:
+            if not uf.union(u, v):
+                valid = False
+                break
+
+        if valid:
+            trees.append(combo)
+
+    return trees
+
+
+# ---------------------------
+# Root a tree at fixed node
+# ---------------------------
+def root_tree(edges, root):
+    adj = defaultdict(list)
+    for u, v in edges:
+        adj[u].append(v)
+        adj[v].append(u)
+
+    rooted = defaultdict(list)
+    visited = {root}
+    queue = deque([root])
+
+    while queue:
+        node = queue.popleft()
+        for nbr in adj[node]:
+            if nbr not in visited:
+                visited.add(nbr)
+                rooted[node].append(nbr)
+                queue.append(nbr)
+
+    return dict(rooted)
+
+
+# ---------------------------
+# Rooted trees for a fixed root
+# ---------------------------
+def rooted_trees_fixed_root(edge_dict, root):
+    nodes, edges = parse_graph(edge_dict)
+    if root not in nodes:
+        raise ValueError("Root node not in graph")
+
+    spanning_trees = all_spanning_trees(nodes, edges)
+    
+    rooted_trees = []
+    for tree in spanning_trees:
+        rooted_trees.append(root_tree(tree, root))
+    final_trees = []    
+    #breakpoint()
+    for tree in rooted_trees:
+      current_tree={}
+      for i in tree:
+         for j in tree[i]:
+             if str(i)+str(j) not in list(graph.keys()):
+                  current_tree[str(j)+str(i)]=graph[str(j)+str(i)]
+             else:
+                  current_tree[str(j)+str(i)]=graph[str(i)+str(j)]     		
+#			print(str(i)+str(j)+":"+str(graph[str(i)+str(j)]))
+
+      final_trees.append(current_tree)
+
+    return final_trees
+
+graph = {
+    'AB': 3,
+    'AC': 4,
+    'AD': 6,
+    'BC': 2,
+    'BE': 4,
+    'CD': 2,
+    'CE': 4,
+    'CF': 3,
+    'CG': 7,
+    'DG': 2,
+    'EF': 7,
+    'EH': 6,
+    'FG': 8,
+    'FH': 3,
+    'GH': 5
+}
+
+root = 'A'
+trees = rooted_trees_fixed_root(graph, root)
+i=0
+MC=100000000
+
+for t in trees:
+    i+=1
+    print("\n\nTree No."+str(i))
+    print(t)
+    f=findcost(index(root),edgelist=t)
+    print("Cost=",f)
+    if f<MC:
+        MC=f
+        MCCT=t
+        CTid=i
+print(len(trees))
+print("Minimum Cost=",MC)
+print("MCCT is",MCCT)
+print("Tree number",CTid)
+
+root = 'B'
+trees = rooted_trees_fixed_root(graph, root)
+i=0
+MC=100000000
+
+for t in trees:
+    i+=1
+    print("\n\nTree No."+str(i))
+    print(t)
+    f=findcost(index(root),edgelist=t)
+    print("Cost=",f)
+    if f<MC:
+        MC=f
+        MCCT=t
+        CTid=i
+print(len(trees))
+print("Minimum Cost=",MC)
+print("MCCT is",MCCT)
+print("Tree number",CTid)
+
+root = 'C'
+trees = rooted_trees_fixed_root(graph, root)
+i=0
+MC=100000000
+
+for t in trees:
+    i+=1
+    print("\n\nTree No."+str(i))
+    print(t)
+    f=findcost(index(root),edgelist=t)
+    print("Cost=",f)
+    if f<MC:
+        MC=f
+        MCCT=t
+        CTid=i
+print(len(trees))
+print("Minimum Cost=",MC)
+print("MCCT is",MCCT)
+print("Tree number",CTid)
+
+
+root = 'D'
+trees = rooted_trees_fixed_root(graph, root)
+i=0
+MC=100000000
+
+for t in trees:
+    i+=1
+    print("\n\nTree No."+str(i))
+    print(t)
+    f=findcost(index(root),edgelist=t)
+    print("Cost=",f)
+    if f<MC:
+        MC=f
+        MCCT=t
+        CTid=i
+print(len(trees))
+print("Minimum Cost=",MC)
+print("MCCT is",MCCT)
+print("Tree number",CTid)
+
+root = 'E'
+trees = rooted_trees_fixed_root(graph, root)
+i=0
+MC=100000000
+
+for t in trees:
+    i+=1
+    print("\n\nTree No."+str(i))
+    print(t)
+    f=findcost(index(root),edgelist=t)
+    print("Cost=",f)
+    if f<MC:
+        MC=f
+        MCCT=t
+        CTid=i
+print(len(trees))
+print("Minimum Cost=",MC)
+print("MCCT is",MCCT)
+print("Tree number",CTid)
+
+root = 'F'
+trees = rooted_trees_fixed_root(graph, root)
+i=0
+MC=100000000
+
+for t in trees:
+    i+=1
+    print("\n\nTree No."+str(i))
+    print(t)
+    f=findcost(index(root),edgelist=t)
+    print("Cost=",f)
+    if f<MC:
+        MC=f
+        MCCT=t
+        CTid=i
+print(len(trees))
+print("Minimum Cost=",MC)
+print("MCCT is",MCCT)
+print("Tree number",CTid)
+
+root = 'G'
+trees = rooted_trees_fixed_root(graph, root)
+i=0
+MC=100000000
+
+for t in trees:
+    i+=1
+    print("\n\nTree No."+str(i))
+    print(t)
+    f=findcost(index(root),edgelist=t)
+    print("Cost=",f)
+    if f<MC:
+        MC=f
+        MCCT=t
+        CTid=i
+print(len(trees))
+print("Minimum Cost=",MC)
+print("MCCT is",MCCT)
+print("Tree number",CTid)
+
+root = 'H'
+trees = rooted_trees_fixed_root(graph, root)
+i=0
+MC=100000000
+
+for t in trees:
+    i+=1
+    print("\n\nTree No."+str(i))
+    print(t)
+    f=findcost(index(root),edgelist=t)
+    print("Cost=",f)
+    if f<MC:
+        MC=f
+        MCCT=t
+        CTid=i
+print(len(trees))
+print("Minimum Cost=",MC)
+print("MCCT is",MCCT)
+print("Tree number",CTid)
+# print(findcost(index('A'),edgelist=tree_dict4))
+# 
+# print(findcost(index('A'),edgelist=tree_dict1))
+
 '''
 print(findcost(index('A'),edgelist=tree_dict1))
 >>> %Run find-cost.py
