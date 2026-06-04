@@ -204,6 +204,7 @@ def my_average_gradients(model):
     global nextadjustment
     for_param_iteration=0
     weighted_time_of_children={}
+    cumulative_actual_recv_time=0
     for param in model.parameters():
             for_param_iteration += 1
 #        if type(param) is torch.Tensor:
@@ -229,8 +230,11 @@ def my_average_gradients(model):
                            
                            bytes = param.grad.data.nelement() * param.grad.data.element_size()
                            #receving_start=time.time()
-                           
+                           rcv_start=time.time()
                            dist.recv(tensor=model.mybuf,src=int(currentrow[0]))
+                           rcv_end=time.time()
+                           actual_recv_time=rcv_end-rcv_start
+                           cumulative_actual_recv_time += actual_recv_time
                            #sleep(float(currentrow[2])*0.001)
                            #receving_end=time.time()
                            #time_to_receive=(receving_end-receving_start)
@@ -255,7 +259,7 @@ def my_average_gradients(model):
 # #           dist.all_reduce(param.grad.data, op=dist.reduce_op.SUM, group=0)
             starttime=time.time()
             param.grad.data /= size
-    return bytes_sent,messages_sent,total_time_to_receive,weighted_time_of_children
+    return bytes_sent,messages_sent,total_time_to_receive,weighted_time_of_children,cumulative_actual_recv_time
 
 #def run(rank, size):
 #   """ Distributed function to be implemented later. """
@@ -284,6 +288,7 @@ def run(rank, size, epochs, K, averager, runid):
     total_messgaes=0
     total_time_to_receive=0
     totalruntime=0
+    total_cum_act_recv_time=0
     runstarttime=time.time()
     for epoch in range(epochs):
         epoch_loss = 0.0
@@ -303,10 +308,11 @@ def run(rank, size, epochs, K, averager, runid):
                   total_bytes += bytes_sent
                   total_messgaes += messages_sent
                elif averager == "DFLMSS":
-                  bytes_sent,messages_sent,time_to_receive,children_times=my_average_gradients(model)                  
+                  bytes_sent,messages_sent,time_to_receive,children_times,cum_act_recv_time=my_average_gradients(model)                  
                   total_bytes += bytes_sent
                   total_messgaes += messages_sent
                   total_time_to_receive += time_to_receive
+                  total_cum_act_recv_time += cum_act_recv_time
                break   
             optimizer.step()
             
@@ -315,6 +321,8 @@ def run(rank, size, epochs, K, averager, runid):
         #     epoch_loss / num_batches)
         runendtime=time.time()
         totalruntime+=runendtime-runstarttime
+        totalruntime-=total_cum_act_recv_time
+
         endtime = time.time()
         totaltime += (endtime - starttime)
         logging.info(f"Rank,{rank},epoch,{epoch},{epoch_loss/num_batches:.4f}")

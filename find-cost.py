@@ -77,18 +77,19 @@ def isleaf(index,edge_dict):
   return False  
 
 def findcost(root,edgelist):
-  if isleaf(root,edgelist):
+#  if isleaf(root,edgelist):
+  if not edgelist:
     return 0
   else:
     childlist=[]
     for e in edgelist:
-        # newlist=copy.copy(edgelist)
-        # del newlist[e]
-        # if e[0] == vertex(root):
-        #   childlist+=[(findcost(index(e[1]),edgelist=newlist),edgelist[e])]
+        newlist=copy.copy(edgelist)
+        del newlist[e]
+        if e[0] == vertex(root):
+          childlist+=[(findcost(index(e[1]),edgelist=newlist),edgelist[e])]
         if e[1] == vertex(root):
-          childlist+=[(findcost(index(e[0]),edgelist=edgelist),edgelist[e])]
-  print(childlist)
+          childlist+=[(findcost(index(e[0]),edgelist=newlist),edgelist[e])]
+  print(vertex(root),childlist)
   return schedule(childlist)     
 
 # def construct_tree(n,edges_dict):
@@ -111,6 +112,56 @@ tree_dict={
    'NO':3,
    'PO':6
 }
+test_dict={
+'AB':2,
+'AC':3,
+'AF':1,
+'AG':1,
+#'BC':4,
+#'FG':4,
+#'FE':6,
+#'FC':6,
+#'DC':5,
+'DE':3,
+'CE':2,
+#'EG':3
+}
+paper_dict={
+'AB':3,
+'AC':4,
+#'AD':6,
+#'CB':2,
+'CD':2,
+#'CE':4,
+'CF':3,
+#'CG':7,
+'EB':4,
+#'EF':7,
+#'EH':6,
+'GD':2,
+#'GF':8,
+#'GH':5,
+'FH':3
+}
+paper_dict2={
+'AB':3,
+#'AC':4,
+#'AD':6,
+'CB':2,
+'CD':2,
+#'CE':4,
+'CF':3,
+#'CG':7,
+'EB':4,
+#'EF':7,
+#'EH':6,
+'GD':2,
+#'GF':8,
+#'GH':5,
+'FH':3
+}
+
 #print(isleaf(3,tree_dict))
-print(findcost(index('G'),edgelist=tree_dict))
+for i in range(7):
+  print("  ",vertex(i),findcost(i,edgelist=test_dict))
 
