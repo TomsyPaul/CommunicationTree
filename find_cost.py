@@ -10,41 +10,41 @@ edges_dict={
 'AB':9,
 'AC':3,
 'AE':4,
-'AJ':3,
+#'AJ':3,
 'BC':9,
 'BF':8,
-'BK':4,
+#'BK':4,
 'CD':2,
 'CE':4,
 'CF':9,
-'CM':4,
+#'CM':4,
 'DE':2,
 'DF':8,
 'DG':9,
-'DO':5,
-'DP':4,
+#'DO':5,
+#'DP':4,
 'EG':4,
-'EN':3,
+#'EN':3,
 'FG':7,
 'FH':9,
-'FO':5,
+#'FO':5,
 'GH':5,
-'GP':5,
-'IJ':9,
-'IK':3,
-'IM':4,
-'JK':9,
-'JN':8,
-'KL':2,
-'KM':4,
-'KN':9,
-'LM':2,
-'LN':8,
-'LO':9,
-'MO':4,
-'NO':7,
-'NP':9,
-'OP':5
+#'GP':5,
+#'IJ':9,
+#'IK':3,
+#'IM':4,
+#'JK':9,
+#'JN':8,
+#'KL':2,
+#'KM':4,
+#'KN':9,
+#'LM':2,
+#'LN':8,
+#'LO':9,
+#'MO':4,
+#'NO':7,
+#'NP':9,
+#'OP':5
 }
 def vertex(i):
   return chr(ord('A')+i)
@@ -89,7 +89,7 @@ def findcost(root,edgelist):
           childlist+=[(findcost(index(e[1]),edgelist=newlist),edgelist[e])]
         if e[1] == vertex(root):
           childlist+=[(findcost(index(e[0]),edgelist=newlist),edgelist[e])]
-  print(vertex(root),childlist)
+  #print(vertex(root),childlist)
   return schedule(childlist)     
 
 # def construct_tree(n,edges_dict):
@@ -162,6 +162,6 @@ paper_dict2={
 }
 
 #print(isleaf(3,tree_dict))
-for i in range(7):
-  print("  ",vertex(i),findcost(i,edgelist=test_dict))
+#for i in range(7):
+#  print("  ",vertex(i),findcost(i,edgelist=test_dict))
 

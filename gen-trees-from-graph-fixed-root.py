@@ -1,6 +1,6 @@
 from itertools import combinations
 from collections import defaultdict, deque
-
+import find_cost
 # ---------------------------
 # Parse graph
 # ---------------------------
@@ -101,20 +101,57 @@ def rooted_trees_fixed_root(edge_dict, root):
       current_tree={}
       for i in tree:
          for j in tree[i]:
-             if str(i)+str(j) not in list(graph.keys()):
-                  current_tree[str(j)+str(i)]=graph[str(j)+str(i)]
+             if str(i)+str(j) not in list(edge_dict.keys()):
+                  current_tree[str(j)+str(i)]=edge_dict[str(j)+str(i)]
              else:
-                  current_tree[str(j)+str(i)]=graph[str(i)+str(j)]     		
-#			print(str(i)+str(j)+":"+str(graph[str(i)+str(j)]))
+                  current_tree[str(j)+str(i)]=edge_dict[str(i)+str(j)]     		
+#			print(str(i)+str(j)+":"+str(edge_dict[str(i)+str(j)]))
 
       final_trees.append(current_tree)
 
     return final_trees
 
+def generate_mst(edge_dict):
+    nodes, edges = parse_graph(edge_dict)
+
+    # add weights
+    weighted_edges = []
+    for k, w in edge_dict.items():
+        weighted_edges.append((w, k[0], k[1]))
+
+    weighted_edges.sort()
+
+    uf = UnionFind(nodes)
+
+    mst_edges = {}
+
+    for w, u, v in weighted_edges:
+        if uf.union(u, v):
+            mst_edges[u+v]=w
+
+        if len(mst_edges) == len(nodes) - 1:
+            break
+
+    return mst_edges
 
 # ---------------------------
 # Example
 # ---------------------------
+test_dict1={
+'AB':2,
+'AC':3,
+'AF':1,
+'AG':1,
+'BC':4,
+'CE':2,
+'CF':6,
+'DC':5,
+'DE':3,
+'EG':3,
+'FE':6,
+'FG':4,
+}
+
 graph = {
     'AB': 3,
     'AC': 4,
@@ -133,9 +170,39 @@ graph = {
     'GH': 5
 }
 
-root = 'A'
-trees = rooted_trees_fixed_root(graph, root)
+paper_dict={
+'AB':3,
+'AC':4,
+'AD':6,
+'CB':2,
+'CD':2,
+'CE':4,
+'CF':3,
+'CG':7,
+'EB':4,
+'EF':7,
+'EH':6,
+'GD':2,
+'GF':8,
+'GH':5,
+'FH':3
+}
 
-for t in trees:
-    print(t)
-print(len(trees))
+test_dict=find_cost.edges_dict
+
+mst = generate_mst(test_dict)
+
+print("MST edges:")
+print(mst)
+
+for root in range(7):
+  trees = rooted_trees_fixed_root(test_dict, chr(ord('A')+root))
+  mylist=[]
+  for t in trees:
+    #print(t)
+    mylist+=[(t,find_cost.findcost(root,edgelist=t))]
+#    print("  ",find_cost.findcost(find_cost.index('A'),edgelist=t))
+#print(mylist)
+  mylist.sort(key=lambda x: x[1])
+  print(mylist[0], "root=", chr(ord('A')+root),"MST: ",find_cost.findcost(root,edgelist=mst))
+
