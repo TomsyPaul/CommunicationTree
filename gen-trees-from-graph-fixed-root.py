@@ -188,21 +188,108 @@ paper_dict={
 'FH':3
 }
 
-test_dict=find_cost.edges_dict
+K4={
+'AB':1,
+'AC':3,
+'AD':2,
+'BC':2,
+'BD':4,
+'CD':2
+}
+
+K5={
+'AB':1,
+'AC':3,
+'AD':2,
+'AE':3,
+'BC':2,
+'BD':4,
+'BE':2,
+'CD':2,
+'CE':1,
+'DE':3
+}
+
+K61={
+'AB':1,
+'AC':3,
+'AD':2,
+'AE':3,
+'AF':1,
+'BC':2,
+'BD':4,
+'BE':2,
+'BF':1,
+'CD':2,
+'CE':1,
+'CF':1,
+'DE':3,
+'DF':1,
+'EF':1
+}
+
+K62={
+'AB':1,
+'AC':3,
+'AD':2,
+'AE':3,
+'AF':2,
+'BC':2,
+'BD':4,
+'BE':2,
+'BF':2,
+'CD':2,
+'CE':1,
+'CF':2,
+'DE':3,
+'DF':2,
+'EF':2
+}
+
+K7={
+'AB':1,
+'AC':3,
+'AD':2,
+'AE':3,
+'AF':1,
+'AG':1,
+'BC':2,
+'BD':4,
+'BE':2,
+'BF':1,
+'BG':2,
+'CD':2,
+'CE':1,
+'CF':1,
+'CG':3,
+'DE':3,
+'DF':1,
+'DG':2,
+'EF':1,
+'EG':2,
+'FG':1
+}
+
+#test_dict=find_cost.edges_dict
+test_dict=K62
 
 mst = generate_mst(test_dict)
 
 print("MST edges:")
-print(mst)
+print(mst,"\n")
+numnodes=len(mst)+1
 
-for root in range(7):
+for root in range(numnodes):
   trees = rooted_trees_fixed_root(test_dict, chr(ord('A')+root))
   mylist=[]
+  print("ROOT=",chr(ord('A')+root),"Trees=",len(trees))
   for t in trees:
     #print(t)
     mylist+=[(t,find_cost.findcost(root,edgelist=t))]
 #    print("  ",find_cost.findcost(find_cost.index('A'),edgelist=t))
-#print(mylist)
+#  print(mylist)
   mylist.sort(key=lambda x: x[1])
-  print(mylist[0], "root=", chr(ord('A')+root),"MST: ",find_cost.findcost(root,edgelist=mst))
+#  print(mylist[0], "root=", chr(ord('A')+root),"MST: ",find_cost.findcost(root,edgelist=mst))
+  print("MCCT = ", mylist[0][0],", Cost = ",mylist[0][1])
+  print("")
 
