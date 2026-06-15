@@ -112,6 +112,24 @@ tree_dict={
    'NO':3,
    'PO':6
 }
+the_graph={
+   'AB':5,
+   'AC':4,
+   'BC':7,
+   'CG':6,
+   'DC':3,
+   'EF':2,
+   'FG':8,
+   'GO':10,
+   'HG':1,
+   'IJ':1,
+   'JK':9,
+   'KO':4,
+   'LK':1,
+   'MN':7,
+   'NO':3,
+   'PO':6
+}
 test_dict={
 'AB':2,
 'AC':3,
@@ -160,8 +178,9 @@ paper_dict2={
 #'GH':5,
 'FH':3
 }
-
+#test={'BC': 2, 'CD': 2, 'DG': 2, 'AB': 3, 'CF': 3, 'FH': 3, 'AE': 4}
 #print(isleaf(3,tree_dict))
-#for i in range(7):
-#  print("  ",vertex(i),findcost(i,edgelist=test_dict))
+#for i in range(index('H')+1):
+#  print("  ",vertex(i),findcost(i,edgelist=test))
+#print("Root= ",vertex(6)," Cost= ",findcost(6,edgelist=tree_dict))
 

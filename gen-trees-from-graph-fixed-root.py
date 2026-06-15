@@ -1,6 +1,8 @@
 from itertools import combinations
 from collections import defaultdict, deque
 import find_cost
+import argparse
+import json
 # ---------------------------
 # Parse graph
 # ---------------------------
@@ -152,18 +154,24 @@ test_dict1={
 'FG':4,
 }
 
-graph = {
+mygraph = {
     'AB': 3,
     'AC': 4,
     'AD': 6,
+    'AE': 4,
     'BC': 2,
+    'BD': 4,
     'BE': 4,
+    'BF': 4,
     'CD': 2,
     'CE': 4,
     'CF': 3,
     'CG': 7,
+    'DE': 4,
     'DG': 2,
+    'DH': 4,
     'EF': 7,
+    'EG': 4,
     'EH': 6,
     'FG': 8,
     'FH': 3,
@@ -182,10 +190,10 @@ paper_dict={
 'EB':4,
 'EF':7,
 'EH':6,
+'FH':3,
 'GD':2,
 'GF':8,
-'GH':5,
-'FH':3
+'GH':5
 }
 
 K4={
@@ -270,8 +278,14 @@ K7={
 'FG':1
 }
 
+#parser = argparse.ArgumentParser("My arguments")
+#parser.add_argument("graph", help="Name of the graph to be used from the file", type=str)
+#args = parser.parse_args()
+#print(args.counter + 1)
 #test_dict=find_cost.edges_dict
-test_dict=K62
+#test_dict=K62
+#print("Testing..",args.graph)
+test_dict=mygraph
 
 mst = generate_mst(test_dict)
 
