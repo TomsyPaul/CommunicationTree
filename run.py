@@ -189,9 +189,9 @@ def set_leaf_pair_adder(rank, size, model):
 def my_average_gradients(model):
     """ Gradient averaging using Binomial Tree with SS """
 #    print("Using DFL")
+    global starttime
     #transmission_rate=1000000
     transmission_rate=112837381
-    global totaltime, starttime, endtime
     size = dist.get_world_size()
     rank = dist.get_rank()
     with open('layout-up', newline='') as csvfile1:
@@ -211,15 +211,14 @@ def my_average_gradients(model):
             model.mybuf=copy.deepcopy(param.grad.data)
 #            model.testbuf=torch.tensor(np.zeros(1))
 #            additive = model.secret
-            endtime=time.time()
-            totaltime+=(endtime-starttime)
-            
+           
 #Tree Upward
 #           for i in range(int(math.log2(size))):
 #           for i in range(len(btreedata)):
-            for currentrow in btreedata1:
-                         
+            for currentrow in btreedata1:                         
                          if int(currentrow[0]) == rank:
+                           starttime += int(currentrow[2])
+                           time.sleep(int(currentrow[2]))
                            dist.send(tensor=param.grad.data,dst=int(currentrow[1]))
                            bytes_sent += param.grad.data.nelement() * param.grad.data.element_size()
                            #bytes_sent += int(currentrow[2])
@@ -257,8 +256,8 @@ def my_average_gradients(model):
 #                            dist.recv(tensor=model.mybuf,src=int(currentrow[0]))
 #                            param.grad.data=model.mybuf
 # #           dist.all_reduce(param.grad.data, op=dist.reduce_op.SUM, group=0)
-            starttime=time.time()
             param.grad.data /= size
+            break
     return bytes_sent,messages_sent,total_time_to_receive,weighted_time_of_children,cumulative_actual_recv_time
 
 #def run(rank, size):
@@ -266,7 +265,6 @@ def my_average_gradients(model):
 #   print("Rank = ", rank)
 def run(rank, size, epochs, K, averager, runid):
     """ Distributed Synchronous SGD Example """
-    global totaltime, starttime, endtime
     torch.manual_seed(1234)
     train_set, bsz = partition_dataset()
     model = Net()
@@ -278,6 +276,7 @@ def run(rank, size, epochs, K, averager, runid):
 
     LOG_FILE = "/logs/"+str(size)+"-"+averager+"-"+str(epochs)+"-"+str(runid)
     logging.basicConfig(filename=LOG_FILE, format='%(asctime)s %(message)s', level=logging.INFO, datefmt='%Y-%m-%d_%H-%M-%S')
+    global starttime
     starttime = time.time()
     
     global nextadjustment
@@ -322,14 +321,10 @@ def run(rank, size, epochs, K, averager, runid):
         runendtime=time.time()
         totalruntime+=runendtime-runstarttime
         totalruntime-=total_cum_act_recv_time
-
-        endtime = time.time()
-        totaltime += (endtime - starttime)
         logging.info(f"Rank,{rank},epoch,{epoch},{epoch_loss/num_batches:.4f}")
-        starttime=time.time()
         runstarttime=time.time()
     endtime = time.time()
-    totaltime += (endtime - starttime)
+    totaltime = (endtime - starttime)
     #print(totaltime)
     runendtime=time.time()
     totalruntime+=runendtime-runstarttime

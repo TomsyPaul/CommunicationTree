@@ -168,9 +168,11 @@ def find_longest_path(tree_dict, root):#Created using ChatGPT on 14/10/2025
     return max_distance, max_path
 
 edges_dict={
-'AB':9,
-'BC':3,
-'CD':2
+'AB':1,
+'AC':3,
+'BE':2,
+'BF':2,
+'DF':2,
 }
 vertex_list=[]
 for f in edges_dict:
