@@ -167,9 +167,26 @@ def find_longest_path(tree_dict, root):#Created using ChatGPT on 14/10/2025
     dfs(root, 0, [root])
     return max_distance, max_path
 
+# edges_dict={
+# 'AB':5,
+# 'BC':7,
+# 'CD':3,
+# 'CG':6,
+# 'EF':2,
+# 'FG':8,
+# 'GH':1,
+# 'GO':10,
+# 'IJ':1,
+# 'JK':9,
+# 'KL':1,
+# 'KO':4,
+# 'MN':7,
+# 'NO':3,
+# 'OP':6,
+# }
 edges_dict={
 'AB':1,
-'AC':3,
+'AC':6,
 'BE':2,
 'BF':2,
 'DF':2,
