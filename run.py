@@ -218,7 +218,6 @@ def my_average_gradients(model):
             for currentrow in btreedata1:                         
                          if int(currentrow[0]) == rank:
                            starttime += int(currentrow[2])
-                           time.sleep(int(currentrow[2]))
                            dist.send(tensor=param.grad.data,dst=int(currentrow[1]))
                            bytes_sent += param.grad.data.nelement() * param.grad.data.element_size()
                            #bytes_sent += int(currentrow[2])
@@ -230,6 +229,7 @@ def my_average_gradients(model):
                            bytes = param.grad.data.nelement() * param.grad.data.element_size()
                            #receving_start=time.time()
                            rcv_start=time.time()
+                           time.sleep(int(currentrow[2]))
                            dist.recv(tensor=model.mybuf,src=int(currentrow[0]))
                            rcv_end=time.time()
                            actual_recv_time=rcv_end-rcv_start
