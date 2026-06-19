@@ -189,7 +189,7 @@ def set_leaf_pair_adder(rank, size, model):
 def my_average_gradients(model):
     """ Gradient averaging using Binomial Tree with SS """
 #    print("Using DFL")
-    global starttime
+    global endtime
     #transmission_rate=1000000
     transmission_rate=112837381
     size = dist.get_world_size()
@@ -217,7 +217,9 @@ def my_average_gradients(model):
 #           for i in range(len(btreedata)):
             for currentrow in btreedata1:                         
                          if int(currentrow[0]) == rank:
-                           starttime += int(currentrow[2])
+                           time.sleep(int(currentrow[2]))
+                           endtime=time.time()
+                           endtime-=int(currentrow[2])
                            dist.send(tensor=param.grad.data,dst=int(currentrow[1]))
                            bytes_sent += param.grad.data.nelement() * param.grad.data.element_size()
                            #bytes_sent += int(currentrow[2])
@@ -276,7 +278,8 @@ def run(rank, size, epochs, K, averager, runid):
 
     LOG_FILE = "/logs/"+str(size)+"-"+averager+"-"+str(epochs)+"-"+str(runid)
     logging.basicConfig(filename=LOG_FILE, format='%(asctime)s %(message)s', level=logging.INFO, datefmt='%Y-%m-%d_%H-%M-%S')
-    global starttime
+    global endtime
+    endtime=0
     starttime = time.time()
     
     global nextadjustment
@@ -323,7 +326,8 @@ def run(rank, size, epochs, K, averager, runid):
         totalruntime-=total_cum_act_recv_time
         logging.info(f"Rank,{rank},epoch,{epoch},{epoch_loss/num_batches:.4f}")
         runstarttime=time.time()
-    endtime = time.time()
+    if endtime==0:
+        endtime = time.time()
     totaltime = (endtime - starttime)
     #print(totaltime)
     runendtime=time.time()

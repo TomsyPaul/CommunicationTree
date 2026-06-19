@@ -1,6 +1,8 @@
 #! /bin/bash
 j=0
 for i in `cat hostips`
-do ssh tomsy@$i 'docker exec ' c$j $1  < /dev/null 
+do 
+echo "Host=$i"
+ssh tomsy@$i 'docker exec ' c$j $1  < /dev/null 
 ((j++))
 done
