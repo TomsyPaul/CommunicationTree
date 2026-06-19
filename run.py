@@ -191,7 +191,6 @@ def my_average_gradients(model):
 #    print("Using DFL")
     global comptime
     comptime=[1,2,2,1, 1,3,2,1, 2,2,2,2, 1,1,1,2]
-    global endtime
     #transmission_rate=1000000
     transmission_rate=112837381
     size = dist.get_world_size()
@@ -200,20 +199,23 @@ def my_average_gradients(model):
         btreedata1 = list(csv.reader(csvfile1))
     with open('layout-down', newline='') as csvfile2:
         btreedata2 = list(csv.reader(csvfile2))
-    bytes_sent=0
-    messages_sent=0
-    total_time_to_receive=0
-    global nextadjustment
-    for_param_iteration=0
-    weighted_time_of_children={}
-    cumulative_actual_recv_time=0
+    totaltime=0
+    # bytes_sent=0
+    # messages_sent=0
+    # total_time_to_receive=0
+    # global nextadjustment
+    # for_param_iteration=0
+    # weighted_time_of_children={}
+    # cumulative_actual_recv_time=0
     for param in model.parameters():
-            for_param_iteration += 1
+         # for_param_iteration += 1
 #        if type(param) is torch.Tensor:
+            dist.barrier()
+            paramstarttime=time.time()
             model.mybuf=copy.deepcopy(param.grad.data)
 #            model.testbuf=torch.tensor(np.zeros(1))
 #            additive = model.secret
-           
+            paramendtime=0
 #Tree Upward
 #           for i in range(int(math.log2(size))):
 #           for i in range(len(btreedata)):
@@ -221,32 +223,32 @@ def my_average_gradients(model):
                          if int(currentrow[0]) == rank:
                            time.sleep(comptime[rank])
                            time.sleep(int(currentrow[2]))
-                           endtime=time.time()
-                           endtime-=int(currentrow[2])
+                           paramendtime=time.time()
+                           paramendtime-=int(currentrow[2])
                            dist.send(tensor=param.grad.data,dst=int(currentrow[1]))
-                           bytes_sent += param.grad.data.nelement() * param.grad.data.element_size()
+                        #    bytes_sent += param.grad.data.nelement() * param.grad.data.element_size()
                            #bytes_sent += int(currentrow[2])
                            #sleep(float(currentrow[2])*0.001)
-                           messages_sent += 1
+                        #    messages_sent += 1
                            
                          elif int(currentrow[1]) == rank:
                            
-                           bytes = param.grad.data.nelement() * param.grad.data.element_size()
+                        #    bytes = param.grad.data.nelement() * param.grad.data.element_size()
                            #receving_start=time.time()
-                           rcv_start=time.time()
+                        #    rcv_start=time.time()
                            time.sleep(int(currentrow[2]))
                            dist.recv(tensor=model.mybuf,src=int(currentrow[0]))
-                           rcv_end=time.time()
-                           actual_recv_time=rcv_end-rcv_start
-                           cumulative_actual_recv_time += actual_recv_time
+                        #    rcv_end=time.time()
+                        #    actual_recv_time=rcv_end-rcv_start
+                        #    cumulative_actual_recv_time += actual_recv_time
                            #sleep(float(currentrow[2])*0.001)
                            #receving_end=time.time()
                            #time_to_receive=(receving_end-receving_start)
                            
-                           time_to_receive=bytes/transmission_rate
-                           weighted_time=time_to_receive*float(currentrow[2])
-                           weighted_time_of_children[str(for_param_iteration)+currentrow[0]]=weighted_time
-                           total_time_to_receive+=weighted_time
+                        #    time_to_receive=bytes/transmission_rate
+                        #    weighted_time=time_to_receive*float(currentrow[2])
+                        #    weighted_time_of_children[str(for_param_iteration)+currentrow[0]]=weighted_time
+                        #    total_time_to_receive+=weighted_time
 
                            param.grad.data+=model.mybuf
 
@@ -262,9 +264,13 @@ def my_average_gradients(model):
 #                            param.grad.data=model.mybuf
 # #           dist.all_reduce(param.grad.data, op=dist.reduce_op.SUM, group=0)
             param.grad.data /= size
-            break
-    return bytes_sent,messages_sent,total_time_to_receive,weighted_time_of_children,cumulative_actual_recv_time
-
+#            break
+            if paramendtime==0:
+                paramendtime = time.time()
+                paramendtime += comptime[rank]
+            paramtime = (paramendtime - paramstarttime)
+            totaltime+=paramtime
+    return totaltime
 #def run(rank, size):
 #   """ Distributed function to be implemented later. """
 #   print("Rank = ", rank)
@@ -291,12 +297,13 @@ def run(rank, size, epochs, K, averager, runid):
     
             
     
-    total_bytes=0
-    total_messgaes=0
-    total_time_to_receive=0
-    totalruntime=0
-    total_cum_act_recv_time=0
-    runstarttime=time.time()
+    # total_bytes=0
+    # total_messgaes=0
+    # total_time_to_receive=0
+    # totalruntime=0
+    # total_cum_act_recv_time=0
+    # runstarttime=time.time()
+    epochtime=0
     for epoch in range(epochs):
         epoch_loss = 0.0
         skip=0
@@ -315,30 +322,27 @@ def run(rank, size, epochs, K, averager, runid):
                   total_bytes += bytes_sent
                   total_messgaes += messages_sent
                elif averager == "DFLMSS":
-                  bytes_sent,messages_sent,time_to_receive,children_times,cum_act_recv_time=my_average_gradients(model)                  
-                  total_bytes += bytes_sent
-                  total_messgaes += messages_sent
-                  total_time_to_receive += time_to_receive
-                  total_cum_act_recv_time += cum_act_recv_time
+                  #bytes_sent,messages_sent,time_to_receive,children_times,cum_act_recv_time=my_average_gradients(model)
+                  epochtime+=my_average_gradients(model)                  
+                #   total_bytes += bytes_sent
+                #   total_messgaes += messages_sent
+                #   total_time_to_receive += time_to_receive
+                #   total_cum_act_recv_time += cum_act_recv_time
                break   
             optimizer.step()
             
         # print('Rank ',
         #     dist.get_rank(), ', epoch ', epoch, ': ',
         #     epoch_loss / num_batches)
-        runendtime=time.time()
-        totalruntime+=runendtime-runstarttime
-        totalruntime-=total_cum_act_recv_time
+        # runendtime=time.time()
+        # totalruntime+=runendtime-runstarttime
+        # totalruntime-=total_cum_act_recv_time
         logging.info(f"Rank,{rank},epoch,{epoch},{epoch_loss/num_batches:.4f}")
-        runstarttime=time.time()
-    if endtime==0:
-        endtime = time.time()
-        endtime += comptime[rank]
-    totaltime = (endtime - starttime)
+        # runstarttime=time.time()
     #print(totaltime)
-    runendtime=time.time()
-    totalruntime+=runendtime-runstarttime
-    logging.info(f"Rank,{rank},TIME,{totaltime:.4f},OVERALL,{totalruntime:.4f},BYTES,{total_bytes},MESSAGES,{total_messgaes},TTR,{total_time_to_receive},Children_costs,{children_times}")    
+    # runendtime=time.time()
+    # totalruntime+=runendtime-runstarttime
+    logging.info(f"Rank,{rank},TIME,{epochtime:.4f}")    
 
 
 
