@@ -211,7 +211,7 @@ def my_average_gradients(model):
     for param in model.parameters():
          # for_param_iteration += 1
 #        if type(param) is torch.Tensor:
-#            dist.barrier()
+            dist.barrier()
             paramstarttime=time.time()
             model.mybuf=copy.deepcopy(param.grad.data)
 #            model.testbuf=torch.tensor(np.zeros(1))
@@ -269,14 +269,14 @@ def my_average_gradients(model):
 #                            param.grad.data=model.mybuf
 # #           dist.all_reduce(param.grad.data, op=dist.reduce_op.SUM, group=0)
             param.grad.data /= size
-            break
-    if paramendtime==0:
-        paramendtime = time.time()
-        #paramendtime += comptime[rank]
-        paramtime = (paramendtime - paramstarttime)
-        if paramtime<comp_cost[rank]:
-            paramtime=comp_cost[rank]
-    totaltime+=paramtime
+            #break
+            if paramendtime==0:
+                paramendtime = time.time()
+                #paramendtime += comptime[rank]
+                paramtime = (paramendtime - paramstarttime)
+                if paramtime<comp_cost[rank]:
+                    paramtime=comp_cost[rank]
+            totaltime+=paramtime
     return totaltime
 #def run(rank, size):
 #   """ Distributed function to be implemented later. """
