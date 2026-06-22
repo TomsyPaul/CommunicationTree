@@ -5,7 +5,9 @@ import math
 import datetime
 from collections import defaultdict, deque
 import argparse
-
+global comp_cost
+#comp_cost=[2,1,1,1,2,4]
+comp_cost=[2,1,1,1, 2,4,1,2, 12,3,1,2, 8,9,5,8]
 def vertex(i):
   return chr(ord('A')+i)
 
@@ -49,6 +51,7 @@ def isleaf(index,edge_dict):
   return False  
 
 def findcost(root,edgelist):
+  global comp_cost
   if isleaf(root,edgelist):
     return 0
   else:
@@ -57,7 +60,10 @@ def findcost(root,edgelist):
         if e[1] == vertex(root):
           childlist+=[(findcost(index(e[0]),edgelist=edgelist),edgelist[e])]
   #print(childlist)
-  return schedule(childlist)     
+  mycost=schedule(childlist)
+  if mycost<comp_cost[root]:
+     mycost=comp_cost[root]
+  return mycost     
 
 def rearrange(root,tree,vertex_costs):
   if isleaf(root,tree):
@@ -186,11 +192,12 @@ edges_dict={
 }
 # edges_dict={
 # 'AB':1,
-# 'AC':6,
+# 'AC':3,
 # 'BE':2,
 # 'BF':2,
 # 'DF':2,
 # }
+
 vertex_list=[]
 for f in edges_dict:
   vertex_list += f[0]

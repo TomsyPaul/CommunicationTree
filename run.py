@@ -189,8 +189,9 @@ def set_leaf_pair_adder(rank, size, model):
 def my_average_gradients(model):
     """ Gradient averaging using Binomial Tree with SS """
 #    print("Using DFL")
-    global comptime
-    comptime=[1,2,2,1, 1,3,2,1, 2,2,2,2, 1,1,1,2]
+    global comp_cost
+    #comp_cost=[2,1,1,1,2,4]    
+    comp_cost=[2,1,1,1, 2,4,1,2, 12,3,1,2, 8,9,5,8]
     #transmission_rate=1000000
     transmission_rate=112837381
     size = dist.get_world_size()
@@ -210,7 +211,7 @@ def my_average_gradients(model):
     for param in model.parameters():
          # for_param_iteration += 1
 #        if type(param) is torch.Tensor:
-            dist.barrier()
+#            dist.barrier()
             paramstarttime=time.time()
             model.mybuf=copy.deepcopy(param.grad.data)
 #            model.testbuf=torch.tensor(np.zeros(1))
@@ -221,10 +222,14 @@ def my_average_gradients(model):
 #           for i in range(len(btreedata)):
             for currentrow in btreedata1:                         
                          if int(currentrow[0]) == rank:
-                           time.sleep(comptime[rank])
-                           time.sleep(int(currentrow[2]))
                            paramendtime=time.time()
-                           paramendtime-=int(currentrow[2])
+                           paramtime = (paramendtime - paramstarttime)
+                           if paramtime<comp_cost[rank]:
+                               time.sleep(comp_cost[rank]-paramtime)
+                               paramtime=comp_cost[rank]
+                      
+                           time.sleep(int(currentrow[2]))
+                           #paramtime-=int(currentrow[2])
                            dist.send(tensor=param.grad.data,dst=int(currentrow[1]))
                         #    bytes_sent += param.grad.data.nelement() * param.grad.data.element_size()
                            #bytes_sent += int(currentrow[2])
@@ -264,12 +269,14 @@ def my_average_gradients(model):
 #                            param.grad.data=model.mybuf
 # #           dist.all_reduce(param.grad.data, op=dist.reduce_op.SUM, group=0)
             param.grad.data /= size
-#            break
-            if paramendtime==0:
-                paramendtime = time.time()
-                paramendtime += comptime[rank]
-            paramtime = (paramendtime - paramstarttime)
-            totaltime+=paramtime
+            break
+    if paramendtime==0:
+        paramendtime = time.time()
+        #paramendtime += comptime[rank]
+        paramtime = (paramendtime - paramstarttime)
+        if paramtime<comp_cost[rank]:
+            paramtime=comp_cost[rank]
+    totaltime+=paramtime
     return totaltime
 #def run(rank, size):
 #   """ Distributed function to be implemented later. """
