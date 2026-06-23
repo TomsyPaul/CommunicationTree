@@ -7,7 +7,8 @@ from collections import defaultdict, deque
 import argparse
 global comp_cost
 #comp_cost=[2,1,1,1,2,4]
-comp_cost=[2,1,1,1, 2,4,1,2, 12,3,1,2, 8,9,5,8]
+#comp_cost=[2,1,1,1, 2,4,1,2, 12,3,1,2, 8,9,5,8]
+comp_cost=[0 for i in range(16)]
 def vertex(i):
   return chr(ord('A')+i)
 

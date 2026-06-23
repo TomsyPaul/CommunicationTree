@@ -191,7 +191,8 @@ def my_average_gradients(model):
 #    print("Using DFL")
     global comp_cost
     #comp_cost=[2,1,1,1,2,4]    
-    comp_cost=[2,1,1,1, 2,4,1,2, 12,3,1,2, 8,9,5,8]
+    #comp_cost=[2,1,1,1, 2,4,1,2, 12,3,1,2, 8,9,5,8]
+    comp_cost=[0 for i in range(16)]
     #transmission_rate=1000000
     transmission_rate=112837381
     size = dist.get_world_size()
@@ -330,7 +331,7 @@ def run(rank, size, epochs, K, averager, runid):
                   total_messgaes += messages_sent
                elif averager == "DFLMSS":
                   #bytes_sent,messages_sent,time_to_receive,children_times,cum_act_recv_time=my_average_gradients(model)
-                  epochtime+=my_average_gradients(model)                  
+                  epochtime+=my_average_gradients(model)        
                 #   total_bytes += bytes_sent
                 #   total_messgaes += messages_sent
                 #   total_time_to_receive += time_to_receive
