@@ -5,7 +5,9 @@ import math
 import datetime
 from collections import defaultdict, deque
 import argparse
-
+global comp_cost
+#comp_cost=[2,1,1,1,2,4]
+comp_cost=[2,1,1,1, 2,4,1,2, 12,3,1,2, 8,9,5,8]
 def vertex(i):
   return chr(ord('A')+i)
 
@@ -49,6 +51,7 @@ def isleaf(index,edge_dict):
   return False  
 
 def findcost(root,edgelist):
+  global comp_cost
   if isleaf(root,edgelist):
     return 0
   else:
@@ -57,7 +60,10 @@ def findcost(root,edgelist):
         if e[1] == vertex(root):
           childlist+=[(findcost(index(e[0]),edgelist=edgelist),edgelist[e])]
   #print(childlist)
-  return schedule(childlist)     
+  mycost=schedule(childlist)
+  if mycost<comp_cost[root]:
+     mycost=comp_cost[root]
+  return mycost     
 
 def rearrange(root,tree,vertex_costs):
   if isleaf(root,tree):
@@ -168,45 +174,30 @@ def find_longest_path(tree_dict, root):#Created using ChatGPT on 14/10/2025
     return max_distance, max_path
 
 edges_dict={
-'AB':9,
-'AC':3,
-'AE':4,
-'AJ':3,
-'BC':9,
-'BF':8,
-'BK':4,
-'CD':2,
-'CE':4,
-'CF':9,
-'CM':4,
-'DE':2,
-'DF':8,
-'DG':9,
-'DO':5,
-'DP':4,
-'EG':4,
-'EN':3,
-'FG':7,
-'FH':9,
-'FO':5,
-'GH':5,
-'GP':5,
-'IJ':9,
-'IK':3,
-'IM':4,
+'AB':5,
+'BC':7,
+'CD':3,
+'CG':6,
+'EF':2,
+'FG':8,
+'GH':1,
+'GO':10,
+'IJ':1,
 'JK':9,
-'JN':8,
-'KL':2,
-'KM':4,
-'KN':9,
-'LM':2,
-'LN':8,
-'LO':9,
-'MO':4,
-'NO':7,
-'NP':9,
-'OP':5
+'KL':1,
+'KO':4,
+'MN':7,
+'NO':3,
+'OP':6,
 }
+# edges_dict={
+# 'AB':1,
+# 'AC':3,
+# 'BE':2,
+# 'BF':2,
+# 'DF':2,
+# }
+
 vertex_list=[]
 for f in edges_dict:
   vertex_list += f[0]
